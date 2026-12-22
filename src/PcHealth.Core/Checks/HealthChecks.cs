@@ -11,5 +11,7 @@ public static class HealthChecks
         HealthCheck.From(MemoryRule.Name, pc => MemoryRule.Judge(pc.ReadMemory())),
         HealthCheck.From(UptimeRule.Name, pc => UptimeRule.Judge(pc.ReadUptime())),
         new(NetworkRule.Name, async (pc, cancel) => NetworkRule.Judge(await pc.ReadNetworkAsync(cancel))),
+        HealthCheck.From(SystemEventsRule.Name,
+            pc => SystemEventsRule.Judge(pc.ReadCriticalEvents(TimeSpan.FromDays(SystemEventsRule.DaysBack)))),
     ];
 }

@@ -43,6 +43,10 @@ public static class Format
         return time.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture) + " seconds";
     }
 
+    /// <summary>A date and time that reads the same in every region: "2026-12-21 14:03".</summary>
+    public static string Moment(DateTime time) =>
+        time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
     /// <summary>"1 day" or "3 days".</summary>
     public static string Count(int number, string noun) =>
         number.ToString(CultureInfo.InvariantCulture) + " " + noun + (number == 1 ? "" : "s");

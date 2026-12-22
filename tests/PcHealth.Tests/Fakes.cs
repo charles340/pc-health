@@ -16,6 +16,10 @@ internal sealed class FakePc : IPcReader
 
     public Func<NetworkReading> Network { get; set; } = () => new NetworkReading(true, true, TimeSpan.FromMilliseconds(20));
 
+    public Func<IReadOnlyList<CriticalEvent>> CriticalEvents { get; set; } = () => [];
+
+    public IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period) => CriticalEvents();
+
     public IReadOnlyList<DriveReading> ReadDrives() => Drives();
 
     public MemoryReading ReadMemory() => Memory();

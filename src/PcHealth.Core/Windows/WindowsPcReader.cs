@@ -34,4 +34,6 @@ public sealed class WindowsPcReader : IPcReader
     public TimeSpan ReadUptime() => TimeSpan.FromMilliseconds(Environment.TickCount64);
 
     public Task<NetworkReading> ReadNetworkAsync(CancellationToken cancel) => NetworkReader.ReadAsync(cancel);
+
+    public IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period) => SystemEventReader.Read(period);
 }

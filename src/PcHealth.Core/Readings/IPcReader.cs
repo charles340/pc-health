@@ -17,4 +17,7 @@ public interface IPcReader
 
     /// <summary>Tries the internet connection. Gives up after a few seconds at most.</summary>
     Task<NetworkReading> ReadNetworkAsync(CancellationToken cancel);
+
+    /// <summary>Critical events that Windows wrote to its System log within the period.</summary>
+    IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period);
 }

@@ -39,6 +39,18 @@ public sealed class WindowsPcReaderTests
     }
 
     [Fact]
+    public void Critical_events_fall_inside_the_period_asked_for()
+    {
+        var period = TimeSpan.FromDays(7);
+        var events = _pc.ReadCriticalEvents(period);
+        Assert.All(events, e =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(e.Source));
+            Assert.True(e.Time > DateTime.Now - period - TimeSpan.FromMinutes(5));
+        });
+    }
+
+    [Fact]
     public async Task Network_reading_comes_back_within_its_time_limit()
     {
         // Passes online and offline: what counts is that it never hangs.
