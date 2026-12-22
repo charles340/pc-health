@@ -11,9 +11,9 @@ public partial class ChecksPage : UserControl
         InitializeComponent();
     }
 
-    private void OnCheck(object sender, RoutedEventArgs e)
+    private async void OnCheck(object sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel model)
-            model.Check();
+            await model.CheckAsync();
     }
 }

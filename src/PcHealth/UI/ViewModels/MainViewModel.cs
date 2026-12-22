@@ -1,13 +1,14 @@
 using System.Collections.ObjectModel;
 using PcHealth.Core;
+using PcHealth.Core.Checks;
 using PcHealth.Core.Readings;
-using PcHealth.Core.Rules;
 
 namespace PcHealth.UI.ViewModels;
 
 public sealed class MainViewModel : ObservableObject
 {
     private readonly IPcReader _pc;
+    private bool _isChecking;
 
     public MainViewModel(IPcReader pc)
     {
@@ -16,11 +17,37 @@ public sealed class MainViewModel : ObservableObject
 
     public ObservableCollection<CheckResult> Results { get; } = [];
 
-    public void Check()
+    public bool IsChecking
     {
-        Results.Clear();
-        Results.Add(DiskSpaceRule.Judge(_pc.ReadDrives()));
-        Results.Add(MemoryRule.Judge(_pc.ReadMemory()));
-        Results.Add(UptimeRule.Judge(_pc.ReadUptime()));
+        get => _isChecking;
+        private set
+        {
+            if (SetField(ref _isChecking, value))
+                OnPropertyChanged(nameof(CanCheck));
+        }
+    }
+
+    public bool CanCheck => !IsChecking;
+
+    /// <summary>
+    /// Runs the checks on background threads. The await gives the window's
+    /// thread back until they finish, so the window keeps responding.
+    /// </summary>
+    public async Task CheckAsync()
+    {
+        if (IsChecking)
+            return;
+
+        IsChecking = true;
+        try
+        {
+            Results.Clear();
+            foreach (var result in await new CheckRunner(_pc).RunAsync())
+                Results.Add(result);
+        }
+        finally
+        {
+            IsChecking = false;
+        }
     }
 }

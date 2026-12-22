@@ -6,7 +6,13 @@
             <TextBlock Text="PC Health" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageIntro}"
                        Text="Press the button to check this PC. The app only reads information. It never changes or repairs anything." />
-            <Button Content="Check this PC" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Click="OnCheck" />
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Check this PC" Style="{StaticResource AccentButton}" Click="OnCheck"
+                        IsEnabled="{Binding CanCheck}" />
+                <TextBlock Text="Checking..." Style="{StaticResource Body}" Foreground="{StaticResource SubtleBrush}"
+                           VerticalAlignment="Center" Margin="16,0,0,0"
+                           Visibility="{Binding IsChecking, Converter={StaticResource VisibleWhenTrue}}" />
+            </StackPanel>
 
             <ItemsControl ItemsSource="{Binding Results}" Margin="0,24,0,0" Focusable="False">
                 <ItemsControl.ItemTemplate>

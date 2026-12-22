@@ -3,6 +3,7 @@
                     xmlns:ui="clr-namespace:PcHealth.UI.Controls">
 
     <ui:StatusWordConverter x:Key="StatusToWord" />
+    <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
 
     <!-- Colors. Dark grays close to Windows 11 dark mode, one blue accent. -->
     <Color x:Key="AccentColor">#4CC2FF</Color>
