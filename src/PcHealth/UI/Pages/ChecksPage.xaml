@@ -3,38 +3,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel Margin="40,32,40,40" MaxWidth="900">
-            <TextBlock Text="PC Health" Style="{StaticResource PageTitle}" />
-            <TextBlock Style="{StaticResource PageIntro}"
-                       Text="Press the button to check this PC. The app only reads information. It never changes or repairs anything." />
-            <StackPanel Orientation="Horizontal">
-                <Button Content="Check this PC" Style="{StaticResource AccentButton}" Click="OnCheck"
-                        IsEnabled="{Binding CanCheck}" />
-                <TextBlock Text="Checking..." Style="{StaticResource Body}" Foreground="{StaticResource SubtleBrush}"
-                           VerticalAlignment="Center" Margin="16,0,0,0"
-                           Visibility="{Binding IsChecking, Converter={StaticResource VisibleWhenTrue}}" />
-            </StackPanel>
+            <TextBlock Text="PC Health" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
 
-            <ItemsControl ItemsSource="{Binding Results}" Margin="0,24,0,0" Focusable="False">
+            <!-- The answer in one line, and the button that starts a run. -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock DataContext="{Binding Summary}" Style="{StaticResource StatusIcon}" FontSize="40"
+                                   VerticalAlignment="Center" Margin="0,0,18,0"
+                                   Visibility="{Binding DataContext.HasSummary, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleWhenTrue}}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock Text="{Binding Headline}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Subline}" Style="{StaticResource Body}"
+                                       Foreground="{StaticResource SubtleBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Check this PC" Style="{StaticResource AccentButton}"
+                                VerticalAlignment="Center" Click="OnCheck" IsEnabled="{Binding CanCheck}" />
+                    </Grid>
+                    <ProgressBar Height="4" Margin="0,18,0,0" Minimum="0" Maximum="{Binding ChecksTotal}"
+                                 Value="{Binding ChecksDone, Mode=OneWay}" AutomationProperties.Name="Checks finished"
+                                 Visibility="{Binding IsChecking, Converter={StaticResource VisibleWhenTrue}}" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Results}" Margin="0,16,0,0" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource StatusIcon}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                <StackPanel Grid.Column="1" Margin="16,0,16,0">
-                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Value}" Style="{StaticResource Body}" Margin="0,2,0,0" />
-                                    <TextBlock Text="{Binding Explanation}" Style="{StaticResource Body}"
-                                               Foreground="{StaticResource SubtleBrush}" Margin="0,10,0,0" />
-                                    <TextBlock Text="{Binding Advice}" Style="{StaticResource Body}" Margin="0,6,0,0" />
+                        <Expander Style="{StaticResource ResultCard}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                  AutomationProperties.Name="{Binding SpokenName}">
+                            <Expander.Header>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource StatusIcon}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Margin="16,0,16,0">
+                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Value}" Style="{StaticResource Body}"
+                                                   Foreground="{StaticResource SubtleBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource StatusWord}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Expander.Header>
+                            <StackPanel>
+                                <TextBlock Text="What it means" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
+                                <TextBlock Text="{Binding Explanation}" Style="{StaticResource Body}" />
+                                <TextBlock Text="What to do" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding Advice}" Style="{StaticResource Body}" />
+                                <StackPanel Visibility="{Binding HasDetails, Converter={StaticResource VisibleWhenTrue}}">
+                                    <TextBlock Text="Details" Style="{StaticResource FieldLabel}" />
+                                    <ItemsControl ItemsSource="{Binding Details}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" Style="{StaticResource Body}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Style="{StaticResource StatusWord}" VerticalAlignment="Top" Margin="0,3,0,0" />
-                            </Grid>
-                        </Border>
+                            </StackPanel>
+                        </Expander>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
