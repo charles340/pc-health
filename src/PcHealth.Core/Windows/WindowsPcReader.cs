@@ -30,4 +30,6 @@ public sealed class WindowsPcReader : IPcReader
     }
 
     public MemoryReading ReadMemory() => MemoryReader.Read();
+
+    public TimeSpan ReadUptime() => TimeSpan.FromMilliseconds(Environment.TickCount64);
 }

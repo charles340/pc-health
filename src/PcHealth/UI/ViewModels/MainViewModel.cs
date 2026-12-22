@@ -21,5 +21,6 @@ public sealed class MainViewModel : ObservableObject
         Results.Clear();
         Results.Add(DiskSpaceRule.Judge(_pc.ReadDrives()));
         Results.Add(MemoryRule.Judge(_pc.ReadMemory()));
+        Results.Add(UptimeRule.Judge(_pc.ReadUptime()));
     }
 }

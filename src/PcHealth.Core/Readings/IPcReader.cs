@@ -11,4 +11,7 @@ public interface IPcReader
     IReadOnlyList<DriveReading> ReadDrives();
 
     MemoryReading ReadMemory();
+
+    /// <summary>How long Windows has been running since it last started.</summary>
+    TimeSpan ReadUptime();
 }
