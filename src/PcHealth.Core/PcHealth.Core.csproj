@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The checks read Windows data, so the library only targets Windows. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>PcHealth.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>
