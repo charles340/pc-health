@@ -20,6 +20,11 @@ internal sealed class FakePc : IPcReader
 
     public IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period) => CriticalEvents();
 
+    public Func<IReadOnlyList<PhysicalDiskReading>> PhysicalDisks { get; set; } =
+        () => [new PhysicalDiskReading("Contoso SSD 500GB", DiskHealth.Healthy)];
+
+    public IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks() => PhysicalDisks();
+
     public IReadOnlyList<DriveReading> ReadDrives() => Drives();
 
     public MemoryReading ReadMemory() => Memory();

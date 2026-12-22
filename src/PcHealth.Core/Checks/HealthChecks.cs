@@ -13,5 +13,6 @@ public static class HealthChecks
         new(NetworkRule.Name, async (pc, cancel) => NetworkRule.Judge(await pc.ReadNetworkAsync(cancel))),
         HealthCheck.From(SystemEventsRule.Name,
             pc => SystemEventsRule.Judge(pc.ReadCriticalEvents(TimeSpan.FromDays(SystemEventsRule.DaysBack)))),
+        HealthCheck.From(DiskHealthRule.Name, pc => DiskHealthRule.Judge(pc.ReadPhysicalDisks())),
     ];
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PcHealth.Core.Checks;
 using PcHealth.Core.Windows;
 
 namespace PcHealth.Tests;
@@ -47,6 +48,33 @@ public sealed class WindowsPcReaderTests
         {
             Assert.False(string.IsNullOrWhiteSpace(e.Source));
             Assert.True(e.Time > DateTime.Now - period - TimeSpan.FromMinutes(5));
+        });
+    }
+
+    [Fact]
+    public void Physical_disks_come_back_or_the_reader_says_why_not()
+    {
+        // Some build machines are virtual and have no disk health to report.
+        try
+        {
+            Assert.All(_pc.ReadPhysicalDisks(), disk => Assert.False(string.IsNullOrWhiteSpace(disk.Model)));
+        }
+        catch (CheckUnavailableException unavailable)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(unavailable.Message));
+        }
+    }
+
+    [Fact]
+    public async Task Every_check_gives_a_result_on_a_real_pc()
+    {
+        var results = await new CheckRunner(_pc).RunAsync();
+        Assert.Equal(HealthChecks.All.Count, results.Count);
+        Assert.All(results, result =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(result.Value));
+            Assert.False(string.IsNullOrWhiteSpace(result.Explanation));
+            Assert.False(string.IsNullOrWhiteSpace(result.Advice));
         });
     }
 

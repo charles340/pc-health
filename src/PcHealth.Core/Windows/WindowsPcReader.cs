@@ -36,4 +36,6 @@ public sealed class WindowsPcReader : IPcReader
     public Task<NetworkReading> ReadNetworkAsync(CancellationToken cancel) => NetworkReader.ReadAsync(cancel);
 
     public IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period) => SystemEventReader.Read(period);
+
+    public IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks() => PhysicalDiskReader.Read();
 }

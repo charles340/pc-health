@@ -20,4 +20,7 @@ public interface IPcReader
 
     /// <summary>Critical events that Windows wrote to its System log within the period.</summary>
     IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period);
+
+    /// <summary>The physical disks and the health Windows reports for each.</summary>
+    IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks();
 }
