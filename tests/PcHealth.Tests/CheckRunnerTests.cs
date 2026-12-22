@@ -117,9 +117,66 @@ public sealed class CheckRunnerTests
             return Results.With("Waiting", CheckStatus.Ok);
         });
 
-        var running = new CheckRunner(new FakePc(), [waiting]).RunAsync(cancel.Token);
+        var running = new CheckRunner(new FakePc(), [waiting]).RunAsync(cancel: cancel.Token);
         cancel.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
+    }
+
+    [Fact]
+    public async Task Results_come_back_with_the_problems_first()
+    {
+        HealthCheck[] checks =
+        [
+            HealthCheck.From("Fine", _ => Results.With("Fine", CheckStatus.Ok)),
+            Failing(new PlatformNotSupportedException()),
+            HealthCheck.From("Worn", _ => Results.With("Worn", CheckStatus.Warning)),
+            HealthCheck.From("Full", _ => Results.With("Full", CheckStatus.Problem)),
+        ];
+
+        var results = await new CheckRunner(new FakePc(), checks).RunAsync();
+
+        Assert.Equal(["Full", "Worn", "Broken", "Fine"], results.Select(r => r.Name));
+    }
+
+    [Fact]
+    public async Task Each_result_is_reported_once_as_its_check_finishes()
+    {
+        var reported = new Collected();
+
+        var results = await new CheckRunner(new FakePc()).RunAsync(reported);
+
+        Assert.Equal(results.Select(r => r.Name).Order(), reported.Items.Select(r => r.Name).Order());
+    }
+
+    [Fact]
+    public async Task A_failed_check_is_reported_too()
+    {
+        var reported = new Collected();
+
+        await new CheckRunner(new FakePc(), [Failing(new InvalidOperationException())]).RunAsync(reported);
+
+        Assert.Equal(CheckStatus.CouldNotCheck, Assert.Single(reported.Items).Status);
+    }
+
+    /// <summary>Collects reports on the reporting thread. Progress&lt;T&gt; would hand them over later.</summary>
+    private sealed class Collected : IProgress<CheckResult>
+    {
+        private readonly List<CheckResult> _items = [];
+
+        public IReadOnlyList<CheckResult> Items
+        {
+            get
+            {
+                lock (_items)
+                    return _items.ToArray();
+            }
+        }
+
+        public void Report(CheckResult value)
+        {
+            lock (_items)
+                _items.Add(value);
+        }
     }
 }

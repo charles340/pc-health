@@ -19,14 +19,19 @@ public sealed class CheckRunner
         _timeLimit = timeLimit ?? DefaultTimeLimit;
     }
 
+    public int CheckCount => _checks.Count;
+
     /// <summary>
-    /// Runs every check at the same time and returns the results in the
-    /// order of the checks. Task.Run moves each check to a background
-    /// thread, so the thread that called this (the window's) is never blocked.
+    /// Runs every check at the same time and returns the results with the
+    /// problems first. Task.Run moves each check to a background thread, so
+    /// the thread that called this (the window's) is never blocked.
     /// </summary>
-    public async Task<IReadOnlyList<CheckResult>> RunAsync(CancellationToken cancel = default)
+    /// <param name="progress">Gets each result as soon as its check finishes.</param>
+    public async Task<IReadOnlyList<CheckResult>> RunAsync(
+        IProgress<CheckResult>? progress = null, CancellationToken cancel = default)
     {
-        return await Task.WhenAll(_checks.Select(check => RunOneAsync(check, cancel)));
+        var results = await Task.WhenAll(_checks.Select(check => RunOneAsync(check, progress, cancel)));
+        return ResultOrder.Sort(results);
     }
 
     /// <summary>
@@ -34,11 +39,13 @@ public sealed class CheckRunner
     /// throws or takes too long becomes "Couldn't check" with the reason,
     /// so it can't take the other checks down with it.
     /// </summary>
-    private async Task<CheckResult> RunOneAsync(HealthCheck check, CancellationToken cancel)
+    private async Task<CheckResult> RunOneAsync(
+        HealthCheck check, IProgress<CheckResult>? progress, CancellationToken cancel)
     {
+        CheckResult result;
         try
         {
-            return await Task.Run(() => check.Run(_pc, cancel), cancel).WaitAsync(_timeLimit, cancel);
+            result = await Task.Run(() => check.Run(_pc, cancel), cancel).WaitAsync(_timeLimit, cancel);
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
@@ -47,7 +54,10 @@ public sealed class CheckRunner
         }
         catch (Exception error)
         {
-            return CheckResult.CouldNotCheck(check.Name, FailureReason.For(error));
+            result = CheckResult.CouldNotCheck(check.Name, FailureReason.For(error));
         }
+
+        progress?.Report(result);
+        return result;
     }
 }
