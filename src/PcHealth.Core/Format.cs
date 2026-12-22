@@ -35,6 +35,14 @@ public static class Format
         return Count(Math.Max(0, time.Minutes), "minute");
     }
 
+    /// <summary>"23 ms" or "1.8 seconds", for times too short for <see cref="Duration"/>.</summary>
+    public static string ShortTime(TimeSpan time)
+    {
+        if (time.TotalSeconds < 1)
+            return Math.Max(1, (int)Math.Round(time.TotalMilliseconds)).ToString(CultureInfo.InvariantCulture) + " ms";
+        return time.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture) + " seconds";
+    }
+
     /// <summary>"1 day" or "3 days".</summary>
     public static string Count(int number, string noun) =>
         number.ToString(CultureInfo.InvariantCulture) + " " + noun + (number == 1 ? "" : "s");

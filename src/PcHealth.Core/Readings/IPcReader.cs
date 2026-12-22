@@ -14,4 +14,7 @@ public interface IPcReader
 
     /// <summary>How long Windows has been running since it last started.</summary>
     TimeSpan ReadUptime();
+
+    /// <summary>Tries the internet connection. Gives up after a few seconds at most.</summary>
+    Task<NetworkReading> ReadNetworkAsync(CancellationToken cancel);
 }
