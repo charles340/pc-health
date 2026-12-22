@@ -1,0 +1,12 @@
+namespace PcHealth.Core.Readings;
+
+/// <summary>
+/// Reads raw facts about a PC. It never decides whether a value is good or
+/// bad: that is the job of the rules. Keeping the two apart means the rules
+/// can be tested with made-up numbers, and the app can show a made-up PC.
+/// </summary>
+public interface IPcReader
+{
+    /// <summary>The built-in disks that are ready to use.</summary>
+    IReadOnlyList<DriveReading> ReadDrives();
+}
