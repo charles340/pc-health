@@ -28,6 +28,7 @@ public static class HtmlReport
         .warning { border-left-color: #b86e00; } .warning .badge { background: #8f5600; }
         .ok { border-left-color: #0f7b0f; } .ok .badge { background: #0f7b0f; }
         .unknown { border-left-color: #6b6b6b; } .unknown .badge { background: #5c5c5c; }
+        .test { background: #fff4ce; border: 2px solid #8f5600; border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; font-weight: 600; }
         footer { margin-top: 24px; font-size: 14px; color: #5c5c5c; }
         @media print { body { background: #fff; } main { padding: 0; } }
         """;
@@ -43,7 +44,8 @@ public static class HtmlReport
         html.AppendLine("<head>");
         html.AppendLine("<meta charset=\"utf-8\">");
         html.AppendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
-        html.AppendLine($"<title>PC health report, {Text(created)}</title>");
+        string title = report.TestModeNote is null ? "PC health report" : "PC health report (test mode)";
+        html.AppendLine($"<title>{title}, {Text(created)}</title>");
         html.AppendLine("<style>");
         html.AppendLine(Styles);
         html.AppendLine("</style>");
@@ -51,6 +53,8 @@ public static class HtmlReport
         html.AppendLine("<body>");
         html.AppendLine("<main>");
         html.AppendLine("<h1>PC health report</h1>");
+        if (report.TestModeNote is { } note)
+            html.AppendLine($"<p class=\"test\">{Text(note)}</p>");
         html.AppendLine("<table>");
         html.AppendLine($"<tr><th scope=\"row\">Created</th><td>{Text(created)}</td></tr>");
         html.AppendLine($"<tr><th scope=\"row\">Windows</th><td>{Text(report.WindowsVersion)}</td></tr>");

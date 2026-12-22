@@ -19,5 +19,19 @@ public sealed record HealthReport(
     public const string LeftOutNote =
         "This report leaves out user names, file names, IP addresses and the name of the PC.";
 
+    /// <summary>
+    /// The name of the made-up PC when the results come from test mode, such
+    /// as "a PC with a full disk". Null for a real PC.
+    /// </summary>
+    public string? SamplePcName { get; init; }
+
+    /// <summary>
+    /// The label a test mode report carries at the top, so nobody takes
+    /// made-up results for a real PC. Null for a real PC.
+    /// </summary>
+    public string? TestModeNote => SamplePcName is null
+        ? null
+        : $"TEST MODE. These results are made up. They show {SamplePcName}, not a real one.";
+
     public ResultSummary Summary => ResultSummary.Of(Results);
 }

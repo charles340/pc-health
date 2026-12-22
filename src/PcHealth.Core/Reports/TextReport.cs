@@ -36,6 +36,8 @@ public static class TextReport
         var summary = report.Summary;
         var text = new StringBuilder();
         text.Append("PC health report").Append(NewLine);
+        if (report.TestModeNote is { } note)
+            text.Append(note).Append(NewLine);
         text.Append("Created: ").Append(Format.Moment(report.CreatedAt)).Append(NewLine);
         text.Append("Windows: ").Append(report.WindowsVersion).Append(NewLine);
         text.Append("Result: ").Append(summary.Headline).Append(" (").Append(summary.Counts).Append(')').Append(NewLine);
