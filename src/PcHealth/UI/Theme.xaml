@@ -1,5 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:PcHealth.UI.Controls">
+
+    <ui:StatusWordConverter x:Key="StatusToWord" />
 
     <!-- Colors. Dark grays close to Windows 11 dark mode, one blue accent. -->
     <Color x:Key="AccentColor">#4CC2FF</Color>
@@ -83,6 +86,47 @@
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Padding" Value="14,10" />
         <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <!-- Status of a result. Each status has its own icon shape and word, so
+         nobody has to tell them apart by color. Both read Status from the
+         data context. -->
+    <Style x:Key="StatusIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="Text" Value="&#xE930;" />
+        <Setter Property="Foreground" Value="{StaticResource GoodBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Warning">
+                <Setter Property="Text" Value="&#xE7BA;" />
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Problem">
+                <Setter Property="Text" Value="&#xEA39;" />
+                <Setter Property="Foreground" Value="{StaticResource BadBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="CouldNotCheck">
+                <Setter Property="Text" Value="&#xE9CE;" />
+                <Setter Property="Foreground" Value="{StaticResource SubtleBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="StatusWord" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Text" Value="{Binding Status, Converter={StaticResource StatusToWord}}" />
+        <Setter Property="Foreground" Value="{StaticResource GoodBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Warning">
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Problem">
+                <Setter Property="Foreground" Value="{StaticResource BadBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="CouldNotCheck">
+                <Setter Property="Foreground" Value="{StaticResource SubtleBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Main action button. -->

@@ -1,6 +1,7 @@
 <Window x:Class="PcHealth.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="clr-namespace:PcHealth.UI.Pages"
         Title="PC Health"
         Width="1040" Height="760" MinWidth="720" MinHeight="520"
         WindowStartupLocation="CenterScreen"
@@ -9,5 +10,5 @@
         Foreground="{StaticResource TextBrush}"
         FontFamily="{StaticResource UiFont}"
         FontSize="14">
-    <Grid />
+    <pages:ChecksPage />
 </Window>
