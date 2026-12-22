@@ -38,4 +38,6 @@ public sealed class WindowsPcReader : IPcReader
     public IReadOnlyList<CriticalEvent> ReadCriticalEvents(TimeSpan period) => SystemEventReader.Read(period);
 
     public IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks() => PhysicalDiskReader.Read();
+
+    public string ReadWindowsVersion() => WindowsVersionReader.Read();
 }

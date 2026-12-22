@@ -25,6 +25,8 @@ internal sealed class FakePc : IPcReader
 
     public IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks() => PhysicalDisks();
 
+    public string ReadWindowsVersion() => "Windows 11 Pro, version 25H2 (build 26200.7462)";
+
     public IReadOnlyList<DriveReading> ReadDrives() => Drives();
 
     public MemoryReading ReadMemory() => Memory();

@@ -23,4 +23,7 @@ public interface IPcReader
 
     /// <summary>The physical disks and the health Windows reports for each.</summary>
     IReadOnlyList<PhysicalDiskReading> ReadPhysicalDisks();
+
+    /// <summary>The Windows edition and version, for the top of the report.</summary>
+    string ReadWindowsVersion();
 }
