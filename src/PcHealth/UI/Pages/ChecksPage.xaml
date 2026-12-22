@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel Margin="40,32,40,40" MaxWidth="900">
-            <TextBlock Text="PC Health" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
+            <TextBlock Text="Health check" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
 
             <!-- The answer in one line, and the button that starts a run. -->
             <Border Style="{StaticResource Card}">
@@ -22,8 +22,12 @@
                             <TextBlock Text="{Binding Subline}" Style="{StaticResource Body}"
                                        Foreground="{StaticResource SubtleBrush}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <Button Grid.Column="2" Content="Check this PC" Style="{StaticResource AccentButton}"
-                                VerticalAlignment="Center" Click="OnCheck" IsEnabled="{Binding CanCheck}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Save report" Style="{StaticResource SubtleButton}" Margin="0,0,10,0" Click="OnReport"
+                                    Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}" />
+                            <Button Content="Check this PC" Style="{StaticResource AccentButton}"
+                                    Click="OnCheck" IsEnabled="{Binding CanCheck}" />
+                        </StackPanel>
                     </Grid>
                     <ProgressBar Height="4" Margin="0,18,0,0" Minimum="0" Maximum="{Binding ChecksTotal}"
                                  Value="{Binding ChecksDone, Mode=OneWay}" AutomationProperties.Name="Checks finished"

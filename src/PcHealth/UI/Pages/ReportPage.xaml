@@ -1,0 +1,56 @@
+<UserControl x:Class="PcHealth.UI.Pages.ReportPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="40,32,40,40" MaxWidth="900">
+            <TextBlock Text="Support report" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageIntro}"
+                       Text="A report of the last health check, to give to IT support. Nothing is sent anywhere: you choose where it is saved and who gets it." />
+
+            <!-- Before the first run there is nothing to report. -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenFalse}}">
+                <StackPanel>
+                    <TextBlock Text="No results yet" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Body}" Foreground="{StaticResource SubtleBrush}" Margin="0,6,0,16"
+                               Text="The report is made from the results of a health check. Run one first." />
+                    <Button Content="Go to the health check" Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Click="OnGoToChecks" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Save report" Style="{StaticResource AccentButton}" Click="OnSave" />
+                            <Button Content="Copy as text" Style="{StaticResource SubtleButton}" Margin="10,0,0,0" Click="OnCopy" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Body}" Foreground="{StaticResource SubtleBrush}" Margin="0,14,0,0"
+                                   Text="Save report writes one HTML file that opens in any browser and can be attached to an email or a ticket. Copy as text puts the text below on the clipboard, ready to paste into a help desk ticket." />
+                        <TextBlock Text="{Binding ReportSizeText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+
+                        <!-- What the last Save or Copy did. -->
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0"
+                                    Visibility="{Binding ReportStatus, Converter={StaticResource VisibleWhenText}}">
+                            <TextBlock Text="{Binding ReportStatus}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding HasSavedReport, Converter={StaticResource VisibleWhenTrue}}">
+                                <Button Content="Open it" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OnOpenSaved" />
+                                <Button Content="Show in folder" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OnShowSaved" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="What the report contains" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBox Text="{Binding ReportText, Mode=OneWay}" Style="{StaticResource ReadOnlyText}"
+                                 AutomationProperties.Name="Report text" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Caption}" Margin="2,10,0,0"
+                           Text="The saved file has the same results, with the explanation and advice for every check. Events from the Windows log are listed by source, number and time only, because their messages can contain names." />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
