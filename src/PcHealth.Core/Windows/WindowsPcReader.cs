@@ -28,4 +28,6 @@ public sealed class WindowsPcReader : IPcReader
         }
         return drives;
     }
+
+    public MemoryReading ReadMemory() => MemoryReader.Read();
 }

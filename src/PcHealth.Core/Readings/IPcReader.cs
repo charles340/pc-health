@@ -9,4 +9,6 @@ public interface IPcReader
 {
     /// <summary>The built-in disks that are ready to use.</summary>
     IReadOnlyList<DriveReading> ReadDrives();
+
+    MemoryReading ReadMemory();
 }
