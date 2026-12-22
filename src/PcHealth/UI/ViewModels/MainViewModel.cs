@@ -5,32 +5,112 @@ using PcHealth.Core;
 using PcHealth.Core.Checks;
 using PcHealth.Core.Readings;
 using PcHealth.Core.Reports;
+using PcHealth.Core.Samples;
+using PcHealth.Core.Settings;
 
 namespace PcHealth.UI.ViewModels;
 
+/// <summary>An entry in the test mode list. Sample is null for "Off".</summary>
+public sealed record TestModeChoice(string Label, SamplePc? Sample)
+{
+    /// <summary>The list shows this text, and screen readers read it.</summary>
+    public override string ToString() => Label;
+}
+
 public sealed class MainViewModel : ObservableObject
 {
-    private const string ReadOnlyPromise = "The app only reads information. It never changes or repairs anything.";
-
     private static readonly string AppVersion =
         typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    private readonly IPcReader _pc;
+    private readonly IPcReader _thisPc;
+    private readonly SettingsStore _store;
+    private readonly AppSettings _settings;
+    private TestModeChoice _testMode;
     private bool _isChecking;
     private int _checksDone;
     private int _checksTotal = HealthChecks.All.Count;
     private ResultSummary? _summary;
-    private string _headline = "Check this PC's health";
-    private string _subline = $"{HealthChecks.All.Count} checks that take a few seconds. {ReadOnlyPromise}";
+    private string _headline = "";
+    private string _subline = "";
     private HealthReport? _report;
     private string _reportText = "";
     private string _reportStatus = "";
     private string? _savedReportPath;
 
-    public MainViewModel(IPcReader pc)
+    public MainViewModel(IPcReader thisPc, SettingsStore store, AppSettings settings)
     {
-        _pc = pc;
+        _thisPc = thisPc;
+        _store = store;
+        _settings = settings;
+
+        var modes = new List<TestModeChoice> { new("Off", null) };
+        modes.AddRange(SamplePcs.All.Select(pc => new TestModeChoice(char.ToUpperInvariant(pc.Name[0]) + pc.Name[1..], pc)));
+        TestModes = modes;
+        _testMode = modes[0];
+        ShowInvitation();
     }
+
+    public string AppTitle => $"PC Health {AppVersion}";
+
+    // ---- Settings ----
+
+    public bool CheckOnStart
+    {
+        get => _settings.CheckOnStart;
+        set
+        {
+            if (_settings.CheckOnStart == value)
+                return;
+            _settings.CheckOnStart = value;
+            _store.Save(_settings);
+            OnPropertyChanged();
+        }
+    }
+
+    // ---- Test mode ----
+
+    public IReadOnlyList<TestModeChoice> TestModes { get; }
+
+    /// <summary>
+    /// Which PC the checks look at: this one, or a made-up one. Changing it
+    /// clears the results, so results of one PC are never shown under the
+    /// label of another.
+    /// </summary>
+    public TestModeChoice TestMode
+    {
+        get => _testMode;
+        set
+        {
+            // The list hands over null for a moment while it rebuilds.
+            if (value is null || IsChecking || !SetField(ref _testMode, value))
+                return;
+            OnPropertyChanged(nameof(IsTestMode));
+            OnPropertyChanged(nameof(TestModeNotice));
+            OnPropertyChanged(nameof(ModeText));
+            OnPropertyChanged(nameof(WindowTitle));
+            OnPropertyChanged(nameof(CheckButtonText));
+            Results.Clear();
+            Summary = null;
+            Report = null;
+            ShowInvitation();
+        }
+    }
+
+    public bool IsTestMode => _testMode.Sample is not null;
+
+    /// <summary>The banner shown on every page while test mode is on.</summary>
+    public string TestModeNotice => _testMode.Sample is { } sample
+        ? $"Test mode is on. The results are made up and show {sample.Name}. Turn it off under Settings to check this PC."
+        : "";
+
+    /// <summary>The line at the bottom of the navigation list.</summary>
+    public string ModeText => IsTestMode ? "Test mode: made-up results" : "Checks this PC";
+
+    public string WindowTitle => IsTestMode ? "PC Health (test mode)" : "PC Health";
+
+    public string CheckButtonText => IsTestMode ? "Check the made-up PC" : "Check this PC";
+
+    // ---- Checks ----
 
     /// <summary>The results on screen, problems first.</summary>
     public ObservableCollection<ResultViewModel> Results { get; } = [];
@@ -84,6 +164,66 @@ public sealed class MainViewModel : ObservableObject
         private set => SetField(ref _subline, value);
     }
 
+    /// <summary>
+    /// Runs the checks on background threads. The await gives the window's
+    /// thread back until they finish, so the window keeps responding. Each
+    /// result is shown as soon as its check is done.
+    /// </summary>
+    public async Task CheckAsync()
+    {
+        if (IsChecking)
+            return;
+
+        // Test mode swaps the reader and nothing else: the same checks and
+        // rules run against the made-up readings.
+        var sample = _testMode.Sample;
+        IPcReader pc = sample is null ? _thisPc : sample;
+        var runner = new CheckRunner(pc);
+
+        IsChecking = true;
+        Summary = null;
+        Report = null;
+        Results.Clear();
+        ChecksDone = 0;
+        ChecksTotal = runner.CheckCount;
+        Headline = sample is null ? "Checking this PC..." : "Checking the made-up PC...";
+        Subline = ProgressText();
+        try
+        {
+            // Progress<T> remembers the thread it was created on (the
+            // window's) and calls back there, so touching Results is safe.
+            var progress = new Progress<CheckResult>(result =>
+            {
+                Insert(result);
+                ChecksDone++;
+                Subline = ProgressText();
+            });
+
+            var results = await runner.RunAsync(progress);
+            string windows = await Task.Run(pc.ReadWindowsVersion);
+
+            Show(results);
+            Summary = ResultSummary.Of(results);
+            Report = new HealthReport(DateTime.Now, windows, results, AppVersion) { SamplePcName = sample?.Name };
+            Headline = Summary.Headline;
+            Subline = $"{Summary.Counts}. Checked at {Report.CreatedAt.ToString("HH:mm", CultureInfo.InvariantCulture)}.";
+        }
+        catch (Exception)
+        {
+            // The runner turns a failed check into a result, so this is not
+            // expected. If it happens anyway, say so and leave the window usable.
+            Results.Clear();
+            Headline = "The check didn't finish";
+            Subline = "Something went wrong while checking. Press the button to try again.";
+        }
+        finally
+        {
+            IsChecking = false;
+        }
+    }
+
+    // ---- Report ----
+
     /// <summary>The report of the last finished run. Null before the first run and while one is going.</summary>
     public HealthReport? Report
     {
@@ -132,52 +272,15 @@ public sealed class MainViewModel : ObservableObject
     public bool HasSavedReport => SavedReportPath is not null;
 
     /// <summary>A file name with the date in it and nothing that identifies the PC.</summary>
-    public string SuggestedReportFileName => Report is null
-        ? "PC health report.html"
-        : $"PC health report {Report.CreatedAt.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture)}.html";
-
-    /// <summary>
-    /// Runs the checks on background threads. The await gives the window's
-    /// thread back until they finish, so the window keeps responding. Each
-    /// result is shown as soon as its check is done.
-    /// </summary>
-    public async Task CheckAsync()
+    public string SuggestedReportFileName
     {
-        if (IsChecking)
-            return;
-
-        var runner = new CheckRunner(_pc);
-        IsChecking = true;
-        Summary = null;
-        Report = null;
-        Results.Clear();
-        ChecksDone = 0;
-        ChecksTotal = runner.CheckCount;
-        Headline = "Checking this PC...";
-        Subline = ProgressText();
-        try
+        get
         {
-            // Progress<T> remembers the thread it was created on (the
-            // window's) and calls back there, so touching Results is safe.
-            var progress = new Progress<CheckResult>(result =>
-            {
-                Insert(result);
-                ChecksDone++;
-                Subline = ProgressText();
-            });
-
-            var results = await runner.RunAsync(progress);
-            string windows = await Task.Run(_pc.ReadWindowsVersion);
-
-            Show(results);
-            Summary = ResultSummary.Of(results);
-            Report = new HealthReport(DateTime.Now, windows, results, AppVersion);
-            Headline = Summary.Headline;
-            Subline = $"{Summary.Counts}. Checked at {Report.CreatedAt.ToString("HH:mm", CultureInfo.InvariantCulture)}.";
-        }
-        finally
-        {
-            IsChecking = false;
+            if (Report is null)
+                return "PC health report.html";
+            string label = Report.SamplePcName is null ? "" : " (test mode)";
+            string date = Report.CreatedAt.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture);
+            return $"PC health report{label} {date}.html";
         }
     }
 
@@ -210,6 +313,24 @@ public sealed class MainViewModel : ObservableObject
     {
         SavedReportPath = null;
         ReportStatus = "Copying didn't work because another program is using the clipboard. Try again.";
+    }
+
+    // ---- Helpers ----
+
+    /// <summary>The text of the summary card before a run.</summary>
+    private void ShowInvitation()
+    {
+        int count = HealthChecks.All.Count;
+        if (_testMode.Sample is { } sample)
+        {
+            Headline = "Try the checks on a made-up PC";
+            Subline = $"Test mode shows {sample.Name}. Nothing on this PC is read.";
+        }
+        else
+        {
+            Headline = "Check this PC's health";
+            Subline = $"{count} checks that take a few seconds. The app only reads information. It never changes or repairs anything.";
+        }
     }
 
     private string ProgressText() => $"Checked {ChecksDone} of {ChecksTotal}";

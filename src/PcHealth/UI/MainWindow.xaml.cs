@@ -8,6 +8,7 @@ public partial class MainWindow : Window
 {
     private readonly ChecksPage _checks = new();
     private readonly ReportPage _report = new();
+    private readonly SettingsPage _settings = new();
 
     internal MainWindow(MainViewModel model)
     {
@@ -20,6 +21,11 @@ public partial class MainWindow : Window
 
     private void OnNavigate(object sender, RoutedEventArgs e)
     {
-        PageHost.Content = sender == NavReport ? _report : _checks;
+        PageHost.Content = sender switch
+        {
+            _ when sender == NavReport => _report,
+            _ when sender == NavSettings => _settings,
+            _ => _checks,
+        };
     }
 }

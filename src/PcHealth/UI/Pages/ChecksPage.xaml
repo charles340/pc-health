@@ -5,6 +5,11 @@
         <StackPanel Margin="40,32,40,40" MaxWidth="900">
             <TextBlock Text="Health check" Style="{StaticResource PageTitle}" Margin="0,0,0,20" />
 
+            <Border Style="{StaticResource Notice}" Margin="0,0,0,10"
+                    Visibility="{Binding IsTestMode, Converter={StaticResource VisibleWhenTrue}}">
+                <TextBlock Text="{Binding TestModeNotice}" Style="{StaticResource Body}" />
+            </Border>
+
             <!-- The answer in one line, and the button that starts a run. -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -25,7 +30,7 @@
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Save report" Style="{StaticResource SubtleButton}" Margin="0,0,10,0" Click="OnReport"
                                     Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}" />
-                            <Button Content="Check this PC" Style="{StaticResource AccentButton}"
+                            <Button Content="{Binding CheckButtonText}" Style="{StaticResource AccentButton}"
                                     Click="OnCheck" IsEnabled="{Binding CanCheck}" />
                         </StackPanel>
                     </Grid>

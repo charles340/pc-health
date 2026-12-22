@@ -1,0 +1,33 @@
+<UserControl x:Class="PcHealth.UI.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:PcHealth.UI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="40,32,40,40" MaxWidth="900">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Changes take effect and are saved right away." Style="{StaticResource PageIntro}" />
+
+            <ui:SettingRow Title="Check when the app opens"
+                           Description="Starts the health check as soon as the window appears.">
+                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckOnStart}" />
+            </ui:SettingRow>
+            <ui:SettingRow Title="Test mode"
+                           Description="Shows the results of a made-up PC, so you can see what warnings and problems look like. Nothing on this PC is read while it is on. The app always starts with test mode off.">
+                <ComboBox MinWidth="230" ItemsSource="{Binding TestModes}"
+                          SelectedItem="{Binding TestMode}" IsEnabled="{Binding CanCheck}" />
+            </ui:SettingRow>
+
+            <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{Binding AppTitle}" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0"
+                               Text="The app reads six things: free disk space, memory in use, the time since the last restart, whether the internet and DNS answer, critical events in the Windows System log (their source, number and time, never their message) and the disk health that Windows reports." />
+                    <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0"
+                               Text="It doesn't open your files, and it changes nothing on the PC. The only thing that leaves the PC is the internet check: it contacts two public servers (1.1.1.1 and 8.8.8.8) and looks up www.microsoft.com, without sending anything about this PC. A report goes nowhere unless you save or copy it and pass it on yourself." />
+                    <Button Content="Source code and readme on GitHub" Style="{StaticResource LinkButton}" Margin="0,12,0,0" Click="OnOpenGitHub" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

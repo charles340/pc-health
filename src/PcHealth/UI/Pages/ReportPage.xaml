@@ -7,6 +7,11 @@
             <TextBlock Style="{StaticResource PageIntro}"
                        Text="A report of the last health check, to give to IT support. Nothing is sent anywhere: you choose where it is saved and who gets it." />
 
+            <Border Style="{StaticResource Notice}" Margin="0,0,0,10"
+                    Visibility="{Binding IsTestMode, Converter={StaticResource VisibleWhenTrue}}">
+                <TextBlock Text="{Binding TestModeNotice}" Style="{StaticResource Body}" />
+            </Border>
+
             <!-- Before the first run there is nothing to report. -->
             <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenFalse}}">
                 <StackPanel>

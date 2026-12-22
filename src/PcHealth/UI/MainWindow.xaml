@@ -1,7 +1,7 @@
 <Window x:Class="PcHealth.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PC Health"
+        Title="{Binding WindowTitle}"
         Width="1080" Height="780" MinWidth="820" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Icon="/app.ico"
@@ -11,7 +11,7 @@
         FontSize="14">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="230" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -24,10 +24,29 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- Says at all times whether the results are real or made up. -->
+            <Border DockPanel.Dock="Bottom" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="4,0,4,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#262626" />
+                        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsTestMode}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource WarnBackgroundBrush}" />
+                                <Setter Property="BorderBrush" Value="#5A4B22" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ModeText}" FontSize="12" TextWrapping="Wrap" />
+            </Border>
+
             <StackPanel>
                 <RadioButton x:Name="NavChecks" Style="{StaticResource NavItem}" Tag="&#xE9D9;" Content="Health check"
                              GroupName="Nav" Checked="OnNavigate" />
                 <RadioButton x:Name="NavReport" Style="{StaticResource NavItem}" Tag="&#xE8A5;" Content="Support report"
+                             GroupName="Nav" Checked="OnNavigate" />
+                <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Settings"
                              GroupName="Nav" Checked="OnNavigate" />
             </StackPanel>
         </DockPanel>
