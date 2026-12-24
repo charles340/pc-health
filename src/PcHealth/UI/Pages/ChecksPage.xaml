@@ -29,15 +29,18 @@
                                    VerticalAlignment="Center" Margin="0,0,18,0"
                                    Visibility="{Binding DataContext.HasSummary, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleWhenTrue}}" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="{Binding Headline}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Subline}" Style="{StaticResource Body}"
-                                       Foreground="{StaticResource SubtleBrush}" Margin="0,4,0,0" />
+                            <!-- Live regions: a screen reader reads these two out when a run starts and ends. -->
+                            <TextBlock x:Name="HeadlineText" Text="{Binding Headline}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="SublineText" Text="{Binding Subline}" Style="{StaticResource Body}"
+                                       Foreground="{StaticResource SubtleBrush}" Margin="0,4,0,0"
+                                       AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
                         <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Save report" Style="{StaticResource SubtleButton}" Margin="0,0,10,0" Click="OnReport"
                                     Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}" />
-                            <Button Content="{Binding CheckButtonText}" Style="{StaticResource AccentButton}"
-                                    Click="OnCheck" IsEnabled="{Binding CanCheck}" />
+                            <Button x:Name="CheckButton" Content="{Binding CheckButtonText}" Style="{StaticResource AccentButton}"
+                                    Click="OnCheck" IsEnabled="{Binding CanCheck}" IsEnabledChanged="OnCheckButtonEnabledChanged" />
                         </StackPanel>
                     </Grid>
                     <ProgressBar Height="4" Margin="0,18,0,0" Minimum="0" Maximum="{Binding ChecksTotal}"
