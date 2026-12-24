@@ -1,5 +1,9 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.NetworkInformation;
 using PcHealth.Core.Checks;
+using PcHealth.Core.Reports;
+using PcHealth.Core.Samples;
 using PcHealth.Core.Windows;
 
 namespace PcHealth.Tests;
@@ -104,6 +108,49 @@ public sealed class WindowsPcReaderTests
             Assert.False(string.IsNullOrWhiteSpace(result.Advice));
         });
     }
+
+    [Fact]
+    public async Task A_report_of_this_pc_leaves_out_its_name_its_addresses_and_the_users_folder()
+    {
+        var results = await new CheckRunner(_pc).RunAsync();
+        var report = new HealthReport(DateTime.Now, _pc.ReadWindowsVersion(), results, "1.0.0");
+        string userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        foreach (string text in new[] { TextReport.Build(report), HtmlReport.Build(report) })
+        {
+            Assert.DoesNotContain(@"\Users\", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(userFolder, text, StringComparison.OrdinalIgnoreCase);
+            Assert.All(AddressesOfThisPc(), address => Assert.DoesNotContain(address, text, StringComparison.OrdinalIgnoreCase));
+            foreach (string name in new[] { Environment.MachineName, Environment.UserName }.Where(CanBeSearchedFor))
+                Assert.DoesNotContain(name, text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>
+    /// A name that is also a word of the report's own wording can't be
+    /// searched for. The account on the PC this was written on is called
+    /// "PC", and every report says "This PC". A report of a made-up PC holds
+    /// nothing but that wording, so it is what the name is tried against.
+    /// </summary>
+    private static bool CanBeSearchedFor(string name)
+    {
+        var sample = new HealthReport(DateTime.Now, SamplePcs.NoInternet.WindowsVersion, [], "1.0.0");
+        string wording = string.Concat(SamplePcs.All.Select(pc =>
+        {
+            var results = new CheckRunner(pc with { NetworkDelay = TimeSpan.Zero }).RunAsync().GetAwaiter().GetResult();
+            return HtmlReport.Build(sample with { Results = results, SamplePcName = pc.Name });
+        }));
+        return name.Length > 0 && !wording.Contains(name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static IEnumerable<string> AddressesOfThisPc() =>
+        NetworkInterface.GetAllNetworkInterfaces()
+            .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
+            .Select(entry => entry.Address)
+            .Where(address => !IPAddress.IsLoopback(address))
+            // An IPv6 address can end in "%" and the number of its adapter.
+            .Select(address => address.ToString().Split('%')[0])
+            .Distinct();
 
     [Fact]
     public async Task Network_reading_comes_back_within_its_time_limit()
