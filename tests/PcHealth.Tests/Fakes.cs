@@ -8,7 +8,7 @@ internal sealed class FakePc : IPcReader
 {
     private const long Gb = 1024L * 1024 * 1024;
 
-    public Func<IReadOnlyList<DriveReading>> Drives { get; set; } = () => [new DriveReading("C:", 500 * Gb, 300 * Gb)];
+    public Func<IReadOnlyList<DriveReading>> Drives { get; set; } = () => [new DriveReading("C:", 500 * Gb, 300 * Gb, IsWindowsDrive: true)];
 
     public Func<MemoryReading> Memory { get; set; } = () => new MemoryReading(16 * Gb, 10 * Gb);
 

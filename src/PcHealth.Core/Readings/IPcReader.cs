@@ -7,7 +7,10 @@ namespace PcHealth.Core.Readings;
 /// </summary>
 public interface IPcReader
 {
-    /// <summary>The built-in disks that are ready to use.</summary>
+    /// <summary>
+    /// The disks with a drive letter that are ready to use. USB sticks,
+    /// network shares and DVD drives are left out.
+    /// </summary>
     IReadOnlyList<DriveReading> ReadDrives();
 
     MemoryReading ReadMemory();

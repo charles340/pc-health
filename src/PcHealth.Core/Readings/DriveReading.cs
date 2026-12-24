@@ -1,8 +1,9 @@
 namespace PcHealth.Core.Readings;
 
-/// <summary>The size and free space of one built-in disk, as Windows reports them.</summary>
+/// <summary>The size and free space of one drive letter, as Windows reports them.</summary>
 /// <param name="Name">The drive letter with a colon, such as "C:".</param>
-public sealed record DriveReading(string Name, long TotalBytes, long FreeBytes)
+/// <param name="IsWindowsDrive">True for the drive Windows runs from.</param>
+public sealed record DriveReading(string Name, long TotalBytes, long FreeBytes, bool IsWindowsDrive = false)
 {
     /// <summary>
     /// Free space as a whole percent, rounded down. The rule judges this

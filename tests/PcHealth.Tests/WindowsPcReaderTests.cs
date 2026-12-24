@@ -26,6 +26,13 @@ public sealed class WindowsPcReaderTests
     }
 
     [Fact]
+    public void One_drive_is_the_windows_drive()
+    {
+        var windows = Assert.Single(_pc.ReadDrives(), drive => drive.IsWindowsDrive);
+        Assert.StartsWith(windows.Name, Environment.SystemDirectory, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Memory_has_a_total_and_less_than_that_free()
     {
         var memory = _pc.ReadMemory();

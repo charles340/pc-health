@@ -14,7 +14,7 @@ public static class SamplePcs
     public static SamplePc Healthy { get; } = new()
     {
         Name = "a healthy PC",
-        Drives = [new DriveReading("C:", 512 * Gb, 310 * Gb)],
+        Drives = [new DriveReading("C:", 512 * Gb, 310 * Gb, IsWindowsDrive: true)],
         Memory = new MemoryReading(16 * Gb, 9 * Gb),
         Uptime = new TimeSpan(days: 2, hours: 3, minutes: 0, seconds: 0),
         Network = new NetworkReading(true, true, TimeSpan.FromMilliseconds(24)),
@@ -27,7 +27,7 @@ public static class SamplePcs
         Name = "a PC with a full disk",
         Drives =
         [
-            new DriveReading("C:", 256 * Gb, 10 * Gb),
+            new DriveReading("C:", 256 * Gb, 10 * Gb, IsWindowsDrive: true),
             new DriveReading("D:", 1000 * Gb, 150 * Gb),
         ],
         Memory = new MemoryReading(16 * Gb, 2 * Gb + Gb / 4),
@@ -45,7 +45,7 @@ public static class SamplePcs
     public static SamplePc NoInternet { get; } = new()
     {
         Name = "a PC with no internet",
-        Drives = [new DriveReading("C:", 512 * Gb, 180 * Gb)],
+        Drives = [new DriveReading("C:", 512 * Gb, 180 * Gb, IsWindowsDrive: true)],
         Memory = new MemoryReading(8 * Gb, 3 * Gb),
         Uptime = new TimeSpan(days: 41, hours: 7, minutes: 0, seconds: 0),
         Network = new NetworkReading(false, false, TimeSpan.FromSeconds(3)),

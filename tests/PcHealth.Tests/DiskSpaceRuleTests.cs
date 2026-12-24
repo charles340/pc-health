@@ -8,8 +8,9 @@ public sealed class DiskSpaceRuleTests
 {
     private const long Gb = 1024L * 1024 * 1024;
 
+    // C: is the Windows drive in these tests, as on most PCs.
     private static DriveReading Drive(string name, int freePercent, long totalGb = 200) =>
-        new(name, totalGb * Gb, totalGb * Gb * freePercent / 100);
+        new(name, totalGb * Gb, totalGb * Gb * freePercent / 100, IsWindowsDrive: name == "C:");
 
     [Theory]
     [InlineData(25, CheckStatus.Ok)]
@@ -49,6 +50,80 @@ public sealed class DiskSpaceRuleTests
         Assert.Contains("D:", result.Advice);
     }
 
+    [Theory]
+    [InlineData(5, CheckStatus.Problem)]
+    [InlineData(15, CheckStatus.Warning)]
+    public void A_full_disk_without_windows_gets_its_own_explanation_and_advice(int freePercent, CheckStatus expected)
+    {
+        var result = DiskSpaceRule.Judge([Drive("C:", 60), Drive("E:", freePercent)]);
+
+        Assert.Equal(expected, result.Status);
+        Assert.Contains("Windows runs from another disk", result.Explanation);
+        Assert.Contains("E:", result.Advice);
+        // Advice for the Windows drive would send the reader to the wrong place.
+        Assert.DoesNotContain("Recycle Bin", result.Advice);
+        Assert.DoesNotContain("uninstall", result.Advice);
+    }
+
+    [Theory]
+    [InlineData(8, 5, CheckStatus.Problem)]
+    [InlineData(18, 12, CheckStatus.Warning)]
+    public void The_windows_drive_is_named_when_it_shares_the_worst_status(int windowsFree, int otherFree, CheckStatus expected)
+    {
+        var result = DiskSpaceRule.Judge([Drive("C:", windowsFree), Drive("D:", otherFree)]);
+
+        Assert.Equal(expected, result.Status);
+        Assert.StartsWith($"C: {windowsFree}% free", result.Value);
+        Assert.Contains("The Windows drive", result.Explanation);
+        Assert.Contains("Recycle Bin", result.Advice);
+    }
+
+    [Fact]
+    public void A_worse_disk_is_named_ahead_of_a_windows_drive_with_a_warning()
+    {
+        var result = DiskSpaceRule.Judge([Drive("C:", 15), Drive("D:", 5)]);
+        Assert.Equal(CheckStatus.Problem, result.Status);
+        Assert.StartsWith("D: 5% free", result.Value);
+    }
+
+    [Fact]
+    public void A_small_disk_without_windows_is_left_out_and_listed_as_not_counted()
+    {
+        // A recovery partition is small and almost full on every PC that has one.
+        var result = DiskSpaceRule.Judge([Drive("C:", 60), Drive("R:", 5, totalGb: 20)]);
+
+        Assert.Equal(CheckStatus.Ok, result.Status);
+        Assert.StartsWith("C: 60% free", result.Value);
+        Assert.Contains("smaller than 32 GB", result.Explanation);
+        Assert.Equal("C: 60% free (120 GB of 200 GB)", result.Details[0]);
+        Assert.Equal("R: 5% free (1 GB of 20 GB), not counted because it is smaller than 32 GB", result.Details[1]);
+    }
+
+    [Theory]
+    [InlineData(31, CheckStatus.Ok)]
+    [InlineData(32, CheckStatus.Problem)]
+    public void A_disk_without_windows_counts_from_32_gb(long totalGb, CheckStatus expected)
+    {
+        var result = DiskSpaceRule.Judge([Drive("C:", 60), Drive("E:", 5, totalGb)]);
+        Assert.Equal(expected, result.Status);
+    }
+
+    [Fact]
+    public void A_small_windows_drive_still_counts()
+    {
+        var result = DiskSpaceRule.Judge([Drive("C:", 5, totalGb: 20)]);
+        Assert.Equal(CheckStatus.Problem, result.Status);
+        Assert.Contains("The Windows drive", result.Explanation);
+    }
+
+    [Fact]
+    public void Only_small_disks_without_windows_mean_the_check_could_not_run()
+    {
+        var result = DiskSpaceRule.Judge([Drive("R:", 5, totalGb: 20)]);
+        Assert.Equal(CheckStatus.CouldNotCheck, result.Status);
+        Assert.Contains("recovery partitions", result.Explanation);
+    }
+
     [Fact]
     public void Several_disks_are_listed_in_the_details()
     {
@@ -56,6 +131,7 @@ public sealed class DiskSpaceRuleTests
         Assert.Equal(2, result.Details.Count);
         Assert.StartsWith("C: 60% free", result.Details[0]);
         Assert.StartsWith("D: 30% free", result.Details[1]);
+        Assert.Equal("Every disk has at least 20% of its space free.", result.Explanation);
     }
 
     [Fact]

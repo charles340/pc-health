@@ -7,15 +7,19 @@ public sealed class WindowsPcReader : IPcReader
 {
     public IReadOnlyList<DriveReading> ReadDrives()
     {
+        string? windowsRoot = Path.GetPathRoot(Environment.SystemDirectory);
         var drives = new List<DriveReading>();
         foreach (var drive in DriveInfo.GetDrives())
         {
             // Fixed leaves out USB sticks, network shares and DVD drives.
+            // Recovery partitions with a letter and external hard disks
+            // still come through, so the rule decides which ones count.
             if (drive.DriveType != DriveType.Fixed || !drive.IsReady)
                 continue;
             try
             {
-                drives.Add(new DriveReading(drive.Name.TrimEnd('\\'), drive.TotalSize, drive.TotalFreeSpace));
+                bool isWindowsDrive = string.Equals(drive.Name, windowsRoot, StringComparison.OrdinalIgnoreCase);
+                drives.Add(new DriveReading(drive.Name.TrimEnd('\\'), drive.TotalSize, drive.TotalFreeSpace, isWindowsDrive));
             }
             catch (IOException)
             {
