@@ -37,7 +37,8 @@
                                        AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
                         <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Save report" Style="{StaticResource SubtleButton}" Margin="0,0,10,0" Click="OnReport"
+                            <!-- Goes to the report page. Saving happens there, after the report has been read. -->
+                            <Button Content="Open the report" Style="{StaticResource SubtleButton}" Margin="0,0,10,0" Click="OnReport"
                                     Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}" />
                             <Button x:Name="CheckButton" Content="{Binding CheckButtonText}" Style="{StaticResource AccentButton}"
                                     Click="OnCheck" IsEnabled="{Binding CanCheck}" IsEnabledChanged="OnCheckButtonEnabledChanged" />
