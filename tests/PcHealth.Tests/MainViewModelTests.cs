@@ -80,6 +80,35 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void While_a_check_runs_the_report_page_says_so_and_does_not_ask_for_a_run()
+    {
+        var model = Model();
+        Assert.Equal("No results yet", model.NoReportTitle);
+        Assert.Contains("Run one first.", model.NoReportText);
+
+        string? titleDuringTheRun = null;
+        string? textDuringTheRun = null;
+        var changed = new List<string?>();
+        model.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        UiThread.Run(async () =>
+        {
+            var run = model.CheckAsync();
+            Assert.True(model.IsChecking);
+            Assert.False(model.HasReport);
+            titleDuringTheRun = model.NoReportTitle;
+            textDuringTheRun = model.NoReportText;
+            await run;
+        });
+
+        Assert.Equal("The check is still running", titleDuringTheRun);
+        Assert.Equal("The report appears here as soon as the check has finished.", textDuringTheRun);
+        Assert.Contains(nameof(MainViewModel.NoReportTitle), changed);
+        Assert.Contains(nameof(MainViewModel.NoReportText), changed);
+        Assert.Equal("No results yet", model.NoReportTitle);
+    }
+
+    [Fact]
     public void A_card_that_needs_action_starts_open_and_one_that_is_ok_starts_closed()
     {
         var model = Model(new FakePc { Uptime = () => TimeSpan.FromDays(45) });

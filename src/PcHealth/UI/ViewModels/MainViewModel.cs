@@ -120,8 +120,11 @@ public sealed class MainViewModel : ObservableObject
         get => _isChecking;
         private set
         {
-            if (SetField(ref _isChecking, value))
-                OnPropertyChanged(nameof(CanCheck));
+            if (!SetField(ref _isChecking, value))
+                return;
+            OnPropertyChanged(nameof(CanCheck));
+            OnPropertyChanged(nameof(NoReportTitle));
+            OnPropertyChanged(nameof(NoReportText));
         }
     }
 
@@ -242,6 +245,17 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool HasReport => Report is not null;
+
+    /// <summary>
+    /// What the report page says while there is no report. That is before
+    /// the first run, and also during every run, because a run starts by
+    /// clearing the old report.
+    /// </summary>
+    public string NoReportTitle => IsChecking ? "The check is still running" : "No results yet";
+
+    public string NoReportText => IsChecking
+        ? "The report appears here as soon as the check has finished."
+        : "The report is made from the results of a health check. Run one first.";
 
     /// <summary>The text version, which is also the preview of what a saved report contains.</summary>
     public string ReportText

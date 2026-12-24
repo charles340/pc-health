@@ -12,12 +12,12 @@
                 <TextBlock Text="{Binding TestModeNotice}" Style="{StaticResource Body}" />
             </Border>
 
-            <!-- Before the first run there is nothing to report. -->
+            <!-- Before the first run and during a run there is nothing to report. -->
             <Border Style="{StaticResource Card}" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenFalse}}">
                 <StackPanel>
-                    <TextBlock Text="No results yet" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding NoReportTitle}" FontSize="20" FontWeight="SemiBold" />
                     <TextBlock Style="{StaticResource Body}" Foreground="{StaticResource SubtleBrush}" Margin="0,6,0,16"
-                               Text="The report is made from the results of a health check. Run one first." />
+                               Text="{Binding NoReportText}" />
                     <Button Content="Go to the health check" Style="{StaticResource SubtleButton}" HorizontalAlignment="Left" Click="OnGoToChecks" />
                 </StackPanel>
             </Border>
