@@ -30,7 +30,8 @@ public static class SamplePcs
             new DriveReading("C:", 256 * Gb, 10 * Gb, IsWindowsDrive: true),
             new DriveReading("D:", 1000 * Gb, 150 * Gb),
         ],
-        Memory = new MemoryReading(16 * Gb, 2 * Gb + Gb / 4),
+        // 14 GB of 16 GB in use is 87.5%, which shows as 88%.
+        Memory = new MemoryReading(16 * Gb, 2 * Gb),
         Uptime = new TimeSpan(days: 12, hours: 5, minutes: 0, seconds: 0),
         Network = new NetworkReading(true, true, TimeSpan.FromMilliseconds(31)),
         CriticalEvents = [("Kernel-Power", 41, TimeSpan.FromDays(2) + TimeSpan.FromHours(4))],

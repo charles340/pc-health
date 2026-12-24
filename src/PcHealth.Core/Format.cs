@@ -19,6 +19,13 @@ public static class Format
     /// The same, rounded down. For a free size next to a percent that is
     /// rounded down too: 99.6 GB of 500 GB is 19% free, and "100 GB of
     /// 500 GB" beside it would look like 20%.
+    /// <para>
+    /// This narrows the gap and doesn't close it. Sizes are whole numbers
+    /// from 10 GB up, to keep them easy to read, so right at a limit the two
+    /// sizes can still work out a point away from the percent: 100.05 GB of
+    /// 500.4 GB is 19% free and shows as "100 GB of 500 GB". The percent is
+    /// the number the rule judged. The sizes beside it are there for scale.
+    /// </para>
     /// </summary>
     public static string SizeRoundedDown(long bytes) => Size(bytes, Math.Floor);
 
