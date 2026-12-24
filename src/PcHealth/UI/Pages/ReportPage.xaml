@@ -33,13 +33,14 @@
                                    Text="Save report writes one HTML file that opens in any browser and can be attached to an email or a ticket. Copy as text puts the text below on the clipboard, ready to paste into a help desk ticket." />
                         <TextBlock Text="{Binding ReportSizeText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
 
-                        <!-- What the last Save or Copy did. -->
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0"
+                        <!-- What the last Save or Copy did. The links have a line of their
+                             own, because a file name can be as long as the window is wide. -->
+                        <StackPanel Margin="0,14,0,0"
                                     Visibility="{Binding ReportStatus, Converter={StaticResource VisibleWhenText}}">
-                            <TextBlock Text="{Binding ReportStatus}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal"
+                            <TextBlock Text="{Binding ReportStatus}" Style="{StaticResource Body}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
                                         Visibility="{Binding HasSavedReport, Converter={StaticResource VisibleWhenTrue}}">
-                                <Button Content="Open it" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OnOpenSaved" />
+                                <Button Content="Open it" Style="{StaticResource LinkButton}" Click="OnOpenSaved" />
                                 <Button Content="Show in folder" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OnShowSaved" />
                             </StackPanel>
                         </StackPanel>
