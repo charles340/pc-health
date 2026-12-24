@@ -11,4 +11,9 @@
     <PackageReference Include="System.Management" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Lets the tests reach the internal readers. -->
+    <InternalsVisibleTo Include="PcHealth.Tests" />
+  </ItemGroup>
+
 </Project>

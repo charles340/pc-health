@@ -24,33 +24,59 @@ internal static class NetworkReader
     // accept connections on port 443.
     private static readonly IPAddress[] TestServers = [new([1, 1, 1, 1]), new([8, 8, 8, 8])];
 
-    public static async Task<NetworkReading> ReadAsync(CancellationToken cancel)
+    public static Task<NetworkReading> ReadAsync(CancellationToken cancel)
     {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        limit.CancelAfter(Limit);
-
-        var lookup = LookUpAsync(limit.Token);
-
         // Some networks block ping, so each server is also tried with a
         // plain connection. One answer from any of the four is enough.
-        var attempts = new List<Task<bool>>();
+        var attempts = new List<Func<CancellationToken, Task<bool>>>();
         foreach (var server in TestServers)
         {
-            attempts.Add(PingAsync(server, limit.Token));
-            attempts.Add(ConnectAsync(server, limit.Token));
+            attempts.Add(token => PingAsync(server, token));
+            attempts.Add(token => ConnectAsync(server, token));
         }
-        var started = attempts.ToArray();
+        return ReadAsync(LookUpAsync, attempts, Limit, cancel);
+    }
 
-        bool reached = await FirstSuccessAsync(attempts);
-        var (resolved, lookupTime) = await lookup;
+    /// <summary>
+    /// The same check with the lookup and the attempts handed in, so a test
+    /// can use attempts that answer, fail or never come back.
+    /// </summary>
+    internal static async Task<NetworkReading> ReadAsync(
+        Func<CancellationToken, Task<(bool Resolved, TimeSpan Time)>> lookUp,
+        IReadOnlyList<Func<CancellationToken, Task<bool>>> attempts,
+        TimeSpan timeLimit,
+        CancellationToken cancel)
+    {
+        var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(timeLimit);
 
-        // Stop the attempts that are still waiting, and let them end before
-        // the token source is disposed.
-        limit.Cancel();
-        await Task.WhenAll(started);
+        var lookup = lookUp(limit.Token);
+        var started = attempts.Select(attempt => attempt(limit.Token)).ToArray();
 
-        cancel.ThrowIfCancellationRequested();
-        return new NetworkReading(reached, resolved, lookupTime);
+        try
+        {
+            bool reached = await FirstSuccessAsync([.. started]);
+            var (resolved, lookupTime) = await lookup;
+
+            cancel.ThrowIfCancellationRequested();
+            return new NetworkReading(reached, resolved, lookupTime);
+        }
+        finally
+        {
+            // Tell the attempts that are still waiting to stop, but don't
+            // wait for them: a ping that gets no answer only ends at its own
+            // time limit. The token source is disposed once the last one has
+            // ended, and reading Exception there keeps a late failure from
+            // going unobserved.
+            limit.Cancel();
+            _ = Task.WhenAll([.. started, lookup]).ContinueWith(
+                ended =>
+                {
+                    _ = ended.Exception;
+                    limit.Dispose();
+                },
+                TaskScheduler.Default);
+        }
     }
 
     private static async Task<(bool Resolved, TimeSpan Time)> LookUpAsync(CancellationToken cancel)
