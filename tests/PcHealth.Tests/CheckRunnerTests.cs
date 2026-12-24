@@ -104,7 +104,7 @@ public sealed class CheckRunnerTests
         release.Set();
 
         Assert.Equal(CheckStatus.CouldNotCheck, result.Status);
-        Assert.Contains("took too long", result.Explanation);
+        Assert.Equal("The check took too long, so the app stopped waiting for it.", result.Explanation);
     }
 
     [Fact]

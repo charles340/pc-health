@@ -33,14 +33,9 @@ internal static class PhysicalDiskReader
                 }
             }
         }
-        catch (ManagementException error) when (error.ErrorCode == ManagementStatus.AccessDenied)
-        {
-            throw new CheckUnavailableException("Windows refused access to the disk health information.", error);
-        }
         catch (ManagementException error)
         {
-            // Older or cut-down Windows versions don't have the storage classes.
-            throw new CheckUnavailableException("This version of Windows doesn't report disk health.", error);
+            throw new CheckUnavailableException(ReasonFor(error.ErrorCode), error);
         }
         catch (UnauthorizedAccessException error)
         {
@@ -52,6 +47,25 @@ internal static class PhysicalDiskReader
         }
         return disks;
     }
+
+    /// <summary>
+    /// Why WMI didn't answer, as a fixed sentence. An error nobody planned
+    /// for shows only the name of its code, never its message.
+    /// </summary>
+    internal static string ReasonFor(ManagementStatus code) => code switch
+    {
+        ManagementStatus.AccessDenied =>
+            "Windows refused access to the disk health information.",
+
+        // Older or cut-down Windows versions don't have the storage classes.
+        ManagementStatus.InvalidClass or ManagementStatus.InvalidNamespace =>
+            "This version of Windows doesn't report disk health.",
+
+        ManagementStatus.Timedout =>
+            "Windows took too long to answer about disk health. Run the check again.",
+
+        _ => $"Windows couldn't report disk health this time (WMI error {code}). Run the check again.",
+    };
 
     /// <summary>HealthStatus is a number: 0 healthy, 1 warning, 2 unhealthy, 5 unknown.</summary>
     private static DiskHealth ToHealth(object? status) => status switch

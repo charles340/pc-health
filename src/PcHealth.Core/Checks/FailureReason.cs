@@ -8,7 +8,8 @@ internal static class FailureReason
     public static string For(Exception error) => error switch
     {
         CheckUnavailableException => error.Message,
-        TimeoutException => "The check took too long and was stopped.",
+        // The runner can't stop a check. It only stops waiting for it.
+        TimeoutException => "The check took too long, so the app stopped waiting for it.",
         UnauthorizedAccessException or SecurityException =>
             "Windows refused access. This check may need an administrator account.",
         PlatformNotSupportedException or NotSupportedException =>
