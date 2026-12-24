@@ -7,6 +7,12 @@
             <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
             <TextBlock Text="Changes take effect and are saved right away." Style="{StaticResource PageIntro}" />
 
+            <!-- Only there when the settings file couldn't be read or written. -->
+            <Border Style="{StaticResource Notice}" Margin="0,0,0,10"
+                    Visibility="{Binding SettingsStatus, Converter={StaticResource VisibleWhenText}}">
+                <TextBlock Text="{Binding SettingsStatus}" Style="{StaticResource Body}" />
+            </Border>
+
             <ui:SettingRow Title="Check when the app opens"
                            Description="Starts the health check as soon as the window appears.">
                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckOnStart}" />

@@ -36,12 +36,15 @@ public sealed class MainViewModel : ObservableObject
     private string _reportText = "";
     private string _reportStatus = "";
     private string? _savedReportPath;
+    private string _settingsStatus;
 
+    /// <param name="settings">What <paramref name="store"/> loaded.</param>
     public MainViewModel(IPcReader thisPc, SettingsStore store, AppSettings settings)
     {
         _thisPc = thisPc;
         _store = store;
         _settings = settings;
+        _settingsStatus = store.LoadError ?? "";
 
         var modes = new List<TestModeChoice> { new("Off", null) };
         modes.AddRange(SamplePcs.All.Select(pc => new TestModeChoice(char.ToUpperInvariant(pc.Name[0]) + pc.Name[1..], pc)));
@@ -62,9 +65,22 @@ public sealed class MainViewModel : ObservableObject
             if (_settings.CheckOnStart == value)
                 return;
             _settings.CheckOnStart = value;
-            _store.Save(_settings);
+            SettingsStatus = _store.Save(_settings)
+                ? ""
+                : "This setting couldn't be saved. It applies until the app is closed, and then goes back to what it was.";
             OnPropertyChanged();
         }
+    }
+
+    /// <summary>
+    /// Empty while the settings file does what the page says. Otherwise it
+    /// says what went wrong: the file couldn't be read when the app started,
+    /// or the last change couldn't be written to it.
+    /// </summary>
+    public string SettingsStatus
+    {
+        get => _settingsStatus;
+        private set => SetField(ref _settingsStatus, value);
     }
 
     // ---- Test mode ----

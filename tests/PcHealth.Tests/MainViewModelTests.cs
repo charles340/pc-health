@@ -153,6 +153,46 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Turning_on_check_on_start_writes_the_settings_file()
+    {
+        var store = new SettingsStore(Path.Combine(_folder, "settings.json"));
+        var model = new MainViewModel(new FakePc(), store, store.Load());
+
+        model.CheckOnStart = true;
+
+        Assert.True(store.Load().CheckOnStart);
+        Assert.Equal("", model.SettingsStatus);
+    }
+
+    [Fact]
+    public void A_setting_that_cannot_be_saved_is_reported()
+    {
+        // A file where the settings folder should be, so the folder can't be made.
+        string blocker = Path.Combine(_folder, "blocker");
+        File.WriteAllText(blocker, "");
+        var store = new SettingsStore(Path.Combine(blocker, "settings.json"));
+        var model = new MainViewModel(new FakePc(), store, store.Load());
+
+        model.CheckOnStart = true;
+
+        Assert.True(model.CheckOnStart);
+        Assert.Contains("couldn't be saved", model.SettingsStatus);
+    }
+
+    [Fact]
+    public void A_settings_file_that_could_not_be_read_is_mentioned_on_the_settings_page()
+    {
+        string file = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(file, "{ this is not json");
+        var store = new SettingsStore(file);
+
+        var model = new MainViewModel(new FakePc(), store, store.Load());
+
+        Assert.Equal("The settings file couldn't be read, so the defaults are used.", model.SettingsStatus);
+        Assert.False(model.CheckOnStart);
+    }
+
+    [Fact]
     public void Test_mode_is_off_when_the_app_starts()
     {
         var model = Model();
