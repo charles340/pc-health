@@ -192,9 +192,10 @@ public sealed class MainViewModel : ObservableObject
         {
             // Progress<T> remembers the thread it was created on (the
             // window's) and calls back there, so touching Results is safe.
+            var checkNames = runner.CheckNames;
             var progress = new Progress<CheckResult>(result =>
             {
-                Insert(result);
+                Insert(result, checkNames);
                 ChecksDone++;
                 Subline = ProgressText();
             });
@@ -335,19 +336,20 @@ public sealed class MainViewModel : ObservableObject
 
     private string ProgressText() => $"Checked {ChecksDone} of {ChecksTotal}";
 
-    /// <summary>Puts a result that just came in at its place in the problems-first order.</summary>
-    private void Insert(CheckResult result)
+    /// <summary>
+    /// Puts a result that just came in at the place it will have in the
+    /// final list, so the cards already on screen stay as they are.
+    /// </summary>
+    private void Insert(CheckResult result, IReadOnlyList<string> checkNames)
     {
-        int rank = ResultOrder.Rank(result.Status);
-        int index = 0;
-        while (index < Results.Count && ResultOrder.Rank(Results[index].Status) <= rank)
-            index++;
-        Results.Insert(index, new ResultViewModel(result));
+        var shown = Results.Select(r => r.Result).ToArray();
+        Results.Insert(ResultOrder.IndexFor(shown, result, checkNames), new ResultViewModel(result));
     }
 
     /// <summary>
-    /// Makes the list match the final results. It usually does already,
-    /// since each result was inserted as it came in.
+    /// Makes the list match the final results. It does already when every
+    /// result was inserted as it came in, and then the cards are left alone,
+    /// which keeps a card open that the user opened during the run.
     /// </summary>
     private void Show(IReadOnlyList<CheckResult> results)
     {

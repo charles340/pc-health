@@ -21,6 +21,9 @@ public sealed class CheckRunner
 
     public int CheckCount => _checks.Count;
 
+    /// <summary>The names of the checks in the order they are declared.</summary>
+    public IReadOnlyList<string> CheckNames => _checks.Select(check => check.Name).ToArray();
+
     /// <summary>
     /// Runs every check at the same time and returns the results with the
     /// problems first. Task.Run moves each check to a background thread, so

@@ -20,6 +20,18 @@ public sealed class CheckRunnerTests
     }
 
     [Fact]
+    public void The_runner_names_its_checks_in_the_declared_order()
+    {
+        HealthCheck[] checks =
+        [
+            HealthCheck.From("One", _ => Results.With("One", CheckStatus.Ok)),
+            HealthCheck.From("Two", _ => Results.With("Two", CheckStatus.Ok)),
+        ];
+
+        Assert.Equal(["One", "Two"], new CheckRunner(new FakePc(), checks).CheckNames);
+    }
+
+    [Fact]
     public async Task A_healthy_pc_passes_every_check()
     {
         var results = await new CheckRunner(new FakePc()).RunAsync();
