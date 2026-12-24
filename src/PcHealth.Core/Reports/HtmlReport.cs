@@ -10,6 +10,9 @@ namespace PcHealth.Core.Reports;
 /// </summary>
 public static class HtmlReport
 {
+    // Browsers leave background colours out when they print, and white text
+    // on a missing background can't be read. So on paper the status word is
+    // dark text in a frame, and it doesn't depend on colour at all.
     private const string Styles = """
         body { margin: 0; background: #f3f3f3; color: #1b1b1b; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
         main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
@@ -30,7 +33,10 @@ public static class HtmlReport
         .unknown { border-left-color: #6b6b6b; } .unknown .badge { background: #5c5c5c; }
         .test { background: #fff4ce; border: 2px solid #8f5600; border-radius: 6px; padding: 10px 14px; margin-bottom: 20px; font-weight: 600; }
         footer { margin-top: 24px; font-size: 14px; color: #5c5c5c; }
-        @media print { body { background: #fff; } main { padding: 0; } }
+        @media print {
+          body { background: #fff; } main { padding: 0; }
+          .problem .badge, .warning .badge, .ok .badge, .unknown .badge { background: #fff; color: #1b1b1b; border: 1px solid #1b1b1b; }
+        }
         """;
 
     public static string Build(HealthReport report)

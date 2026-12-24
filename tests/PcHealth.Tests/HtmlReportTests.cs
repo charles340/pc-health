@@ -65,6 +65,18 @@ public sealed class HtmlReportTests
     }
 
     [Fact]
+    public void On_paper_the_status_words_are_dark_text_and_not_white_on_a_colour()
+    {
+        string html = HtmlReport.Build(Report(FullDisk, MemoryOk));
+
+        // Browsers print without background colours unless told otherwise.
+        string printRules = html[html.IndexOf("@media print", StringComparison.Ordinal)..html.IndexOf("</style>", StringComparison.Ordinal)];
+        Assert.Contains(".problem .badge, .warning .badge, .ok .badge, .unknown .badge", printRules);
+        Assert.Contains("color: #1b1b1b", printRules);
+        Assert.Contains("border: 1px solid #1b1b1b", printRules);
+    }
+
+    [Fact]
     public void The_page_says_what_was_left_out()
     {
         Assert.Contains(HealthReport.LeftOutNote, HtmlReport.Build(Report(MemoryOk)));
