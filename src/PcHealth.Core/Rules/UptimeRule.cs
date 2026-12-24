@@ -20,9 +20,12 @@ public static class UptimeRule
 
     public static CheckStatus StatusFor(TimeSpan sinceRestart)
     {
-        if (sinceRestart > ProblemAfter)
+        // The value is shown in days and whole hours, so whole hours are
+        // judged. 7 days and 30 minutes shows as "7 days" and is not over 7 days.
+        var shown = new TimeSpan(sinceRestart.Ticks / TimeSpan.TicksPerHour * TimeSpan.TicksPerHour);
+        if (shown > ProblemAfter)
             return CheckStatus.Problem;
-        if (sinceRestart > WarningAfter)
+        if (shown > WarningAfter)
             return CheckStatus.Warning;
         return CheckStatus.Ok;
     }

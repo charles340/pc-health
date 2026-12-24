@@ -57,4 +57,20 @@ public sealed class NetworkRuleTests
         var result = NetworkRule.Judge(new NetworkReading(true, true, TimeSpan.FromMilliseconds(1800)));
         Assert.Equal("DNS lookup is slow (1.8 seconds)", result.Value);
     }
+
+    [Fact]
+    public void A_lookup_just_over_one_second_does_not_show_as_one_second()
+    {
+        var result = NetworkRule.Judge(new NetworkReading(true, true, TimeSpan.FromMilliseconds(1040)));
+        Assert.Equal(CheckStatus.Warning, result.Status);
+        Assert.Equal("DNS lookup is slow (1.1 seconds)", result.Value);
+    }
+
+    [Fact]
+    public void A_lookup_of_exactly_one_second_is_written_in_the_singular()
+    {
+        var result = NetworkRule.Judge(new NetworkReading(true, true, TimeSpan.FromSeconds(1)));
+        Assert.Equal(CheckStatus.Ok, result.Status);
+        Assert.Equal("Connected (name lookup took 1 second)", result.Value);
+    }
 }

@@ -42,6 +42,16 @@ public sealed class DiskSpaceRuleTests
     }
 
     [Fact]
+    public void Free_size_is_rounded_down_like_the_percent()
+    {
+        // 99.6 GB of 500 GB is 19% free. "100 GB of 500 GB" would look like 20%.
+        var drive = new DriveReading("C:", 500 * Gb, 99 * Gb + 614 * 1024 * 1024, IsWindowsDrive: true);
+        var result = DiskSpaceRule.Judge([drive]);
+        Assert.Equal("C: 19% free (99 GB of 500 GB)", result.Value);
+        Assert.Equal(CheckStatus.Warning, result.Status);
+    }
+
+    [Fact]
     public void The_fullest_disk_decides_the_result()
     {
         var result = DiskSpaceRule.Judge([Drive("C:", 60), Drive("D:", 5), Drive("E:", 15)]);

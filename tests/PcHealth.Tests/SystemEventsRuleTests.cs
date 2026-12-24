@@ -34,6 +34,23 @@ public sealed class SystemEventsRuleTests
     }
 
     [Fact]
+    public void One_event_is_explained_as_a_single_event()
+    {
+        var result = SystemEventsRule.Judge(Events(1));
+        Assert.Contains("a critical event", result.Explanation);
+        Assert.Contains("A single event", result.Explanation);
+    }
+
+    [Fact]
+    public void Two_events_are_not_explained_as_a_single_event()
+    {
+        var result = SystemEventsRule.Judge(Events(2));
+        Assert.StartsWith("Windows recorded 2 critical events this week.", result.Explanation);
+        Assert.DoesNotContain("single", result.Explanation);
+        Assert.Contains("each time", result.Advice);
+    }
+
+    [Fact]
     public void Details_give_the_source_number_and_time_of_each_event()
     {
         var result = SystemEventsRule.Judge([new CriticalEvent("Kernel-Power", 41, Start)]);

@@ -58,7 +58,7 @@ public static class DiskSpaceRule
         drive.IsWindowsDrive || drive.TotalBytes >= SmallestCountedBytes;
 
     private static string Describe(DriveReading drive) =>
-        $"{drive.Name} {drive.FreePercent}% free ({Format.Size(drive.FreeBytes)} of {Format.Size(drive.TotalBytes)})";
+        $"{drive.Name} {drive.FreePercent}% free ({Format.SizeRoundedDown(drive.FreeBytes)} of {Format.Size(drive.TotalBytes)})";
 
     private static string Detail(DriveReading drive) => Counts(drive)
         ? Describe(drive)

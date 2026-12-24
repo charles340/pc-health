@@ -19,6 +19,17 @@ public sealed class UptimeRuleTests
     }
 
     [Theory]
+    [InlineData(7, "7 days", CheckStatus.Ok)]
+    [InlineData(30, "30 days", CheckStatus.Warning)]
+    public void Minutes_are_not_shown_so_they_are_not_judged(int days, string shown, CheckStatus expected)
+    {
+        // "7 days" next to a warning for over 7 days would look wrong.
+        var result = UptimeRule.Judge(new TimeSpan(days, 0, 59, 59));
+        Assert.Equal(shown, result.Value);
+        Assert.Equal(expected, result.Status);
+    }
+
+    [Theory]
     [InlineData(12, 4, 30, "12 days, 4 hours")]
     [InlineData(1, 1, 0, "1 day, 1 hour")]
     [InlineData(7, 0, 59, "7 days")]
