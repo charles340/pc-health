@@ -114,7 +114,7 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsTestMode => _testMode.Sample is not null;
 
-    /// <summary>The banner shown on every page while test mode is on.</summary>
+    /// <summary>The banner above the results and above the report while test mode is on.</summary>
     public string TestModeNotice => _testMode.Sample is { } sample
         ? $"Test mode is on. The results are made up and show {sample.Name}. Turn it off under Settings to check this PC."
         : "";

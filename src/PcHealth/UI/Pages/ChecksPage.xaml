@@ -50,7 +50,8 @@
                 </StackPanel>
             </Border>
 
-            <ItemsControl ItemsSource="{Binding Results}" Margin="0,16,0,0" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Results}" Margin="0,16,0,0" Focusable="False"
+                          AutomationProperties.Name="Results">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Expander Style="{StaticResource ResultCard}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
@@ -78,7 +79,8 @@
                                 <TextBlock Text="{Binding Advice}" Style="{StaticResource Body}" />
                                 <StackPanel Visibility="{Binding HasDetails, Converter={StaticResource VisibleWhenTrue}}">
                                     <TextBlock Text="Details" Style="{StaticResource FieldLabel}" />
-                                    <ItemsControl ItemsSource="{Binding Details}" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding Details}" Focusable="False"
+                                                  AutomationProperties.Name="Details">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding}" Style="{StaticResource Body}" />
