@@ -49,13 +49,33 @@ public sealed class WindowsPcReaderTests
     [Fact]
     public void Critical_events_fall_inside_the_period_asked_for()
     {
-        var period = TimeSpan.FromDays(7);
+        // A year and not the week the app asks for: most PCs have no critical
+        // event in a week, and then there would be nothing here to check.
+        var period = TimeSpan.FromDays(365);
+        var slack = TimeSpan.FromMinutes(5);
+
         var events = _pc.ReadCriticalEvents(period);
+
         Assert.All(events, e =>
         {
             Assert.False(string.IsNullOrWhiteSpace(e.Source));
-            Assert.True(e.Time > DateTime.Now - period - TimeSpan.FromMinutes(5));
+            Assert.InRange(e.Time, DateTime.Now - period - slack, DateTime.Now + slack);
         });
+        Assert.Equal(events.OrderByDescending(e => e.Time), events);
+    }
+
+    [Fact]
+    public void A_shorter_period_gives_the_newest_events_of_a_longer_one()
+    {
+        var week = _pc.ReadCriticalEvents(TimeSpan.FromDays(7));
+        var year = _pc.ReadCriticalEvents(TimeSpan.FromDays(365));
+
+        var weekAgo = DateTime.Now - TimeSpan.FromDays(7);
+        var slack = TimeSpan.FromMinutes(5);
+
+        Assert.Equal(week, year.Take(week.Count));
+        Assert.All(week, e => Assert.True(e.Time > weekAgo - slack));
+        Assert.All(year.Skip(week.Count), e => Assert.True(e.Time < weekAgo + slack));
     }
 
     [Fact]
