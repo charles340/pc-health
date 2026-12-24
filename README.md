@@ -90,7 +90,7 @@ You need Windows 10 or 11 (64-bit). The exe includes the .NET runtime, so nothin
 
 ## Limits
 
-- The app has been tried on one Windows 11 PC so far.
+- The app has been tried on two PCs so far, one with Windows 11 and one with Windows 10.
 - It shows the PC as it is at the moment of the check. It keeps no history, so it can't tell whether a value is getting worse.
 - It doesn't repair anything. The advice says what to do, and a person does it.
 - Disk health is only what Windows reports. The app doesn't read SMART values itself, and a disk Windows gives no health for is shown as "not reported".
