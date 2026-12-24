@@ -318,6 +318,16 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// For when the saved file couldn't be opened or shown. The links to it
+    /// go away, so they can't be pressed a second time with nothing happening.
+    /// </summary>
+    public void SavedReportGone()
+    {
+        SavedReportPath = null;
+        ReportStatus = "The saved file couldn't be opened. It may have been moved or deleted. Save the report again.";
+    }
+
     public void ReportCopied()
     {
         SavedReportPath = null;

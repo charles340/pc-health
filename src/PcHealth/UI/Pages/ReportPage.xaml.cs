@@ -54,15 +54,20 @@ public partial class ReportPage : UserControl
         }
     }
 
-    private void OnOpenSaved(object sender, RoutedEventArgs e)
-    {
-        if (Model?.SavedReportPath is { } path)
-            Shell.Open(path);
-    }
+    private void OnOpenSaved(object sender, RoutedEventArgs e) => UseSavedReport(Shell.Open);
 
-    private void OnShowSaved(object sender, RoutedEventArgs e)
+    private void OnShowSaved(object sender, RoutedEventArgs e) => UseSavedReport(Shell.ShowInFolder);
+
+    /// <summary>
+    /// Opens or shows the saved file, and says so when that didn't work.
+    /// The file is looked for first: Explorer opens some other folder
+    /// without complaint when the file it was asked to show is gone.
+    /// </summary>
+    private void UseSavedReport(Func<string, bool> use)
     {
-        if (Model?.SavedReportPath is { } path)
-            Shell.ShowInFolder(path);
+        if (Model is not { SavedReportPath: { } path } model)
+            return;
+        if (!File.Exists(path) || !use(path))
+            model.SavedReportGone();
     }
 }

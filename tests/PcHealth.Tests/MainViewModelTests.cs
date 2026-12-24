@@ -199,6 +199,19 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void A_saved_file_that_has_gone_is_reported_and_its_links_go_away()
+    {
+        var model = Model();
+        UiThread.Run(model.CheckAsync);
+        model.SaveReport(Path.Combine(_folder, "report.html"));
+
+        model.SavedReportGone();
+
+        Assert.False(model.HasSavedReport);
+        Assert.Equal("The saved file couldn't be opened. It may have been moved or deleted. Save the report again.", model.ReportStatus);
+    }
+
+    [Fact]
     public void A_new_run_forgets_the_file_saved_from_the_last_one()
     {
         var model = Model();
