@@ -99,6 +99,23 @@ public sealed class SamplePcTests
     }
 
     [Fact]
+    public async Task The_text_shows_every_value_and_detail_the_saved_file_holds()
+    {
+        foreach (var pc in SamplePcs.All)
+        {
+            var results = await Check(pc);
+            var report = new HealthReport(DateTime.Now, pc.ReadWindowsVersion(), results, "1.0.0") { SamplePcName = pc.Name };
+            string text = TextReport.Build(report);
+
+            foreach (var result in results)
+            {
+                Assert.Contains(result.Value, text);
+                Assert.All(result.Details, detail => Assert.Contains("- " + detail, text));
+            }
+        }
+    }
+
+    [Fact]
     public async Task Every_sample_report_fits_a_deskline_ticket()
     {
         foreach (var pc in SamplePcs.All)

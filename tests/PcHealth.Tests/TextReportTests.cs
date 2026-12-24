@@ -48,6 +48,27 @@ public sealed class TextReportTests
     }
 
     [Fact]
+    public void A_result_that_is_ok_keeps_its_detail_lines()
+    {
+        // The saved HTML report lists these lines, and the text is the
+        // preview of it, so the text can't leave them out.
+        var disks = new CheckResult("Disk health", CheckStatus.Ok, "All 2 disks are healthy", "No faults.", "Nothing to do.")
+        {
+            Details = ["Contoso SSD 256GB: healthy", "Fabrikam HDD 1TB: healthy"],
+        };
+
+        string text = TextReport.Build(Report(MemoryOk, disks, UptimeOk));
+
+        Assert.Contains(string.Join("\r\n",
+            "[OK] Memory in use: 70% in use (11 GB of 16 GB)",
+            "[OK] Disk health: All 2 disks are healthy",
+            "- Contoso SSD 256GB: healthy",
+            "- Fabrikam HDD 1TB: healthy",
+            "[OK] Time since last restart: 1 hour"), text);
+        Assert.DoesNotContain("No faults.", text);
+    }
+
+    [Fact]
     public void Every_result_is_in_the_report()
     {
         string text = TextReport.Build(Report(FullDisk, MemoryOk, UptimeOk));
@@ -83,6 +104,13 @@ public sealed class TextReportTests
         Assert.DoesNotContain("Detail line number", text);
         Assert.Contains("What to do: Free up space on C: today.", text);
         Assert.Contains("[OK] Memory in use", text);
+        Assert.Contains("[The detail lines are left out to fit. The saved HTML report has them.]", text);
+    }
+
+    [Fact]
+    public void A_report_that_fits_has_no_note_about_left_out_details()
+    {
+        Assert.DoesNotContain("left out to fit", TextReport.Build(Report(FullDisk, MemoryOk, UptimeOk)));
     }
 
     [Fact]
