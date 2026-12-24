@@ -17,6 +17,18 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The exe and the reports show the version from Directory.Build.props.
+      # Stop here if the tag says something else, before anything is published.
+      - name: Check that the tag matches the version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:TAG -ne "v$version") {
+            throw "The tag is $env:TAG, but Directory.Build.props has version $version. Set the version first, then tag."
+          }
+
       - name: Test
         run: dotnet test PcHealth.sln -c Release
 
