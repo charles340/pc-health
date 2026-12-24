@@ -2,9 +2,9 @@
 
 A Windows app that checks a PC's health, explains each result in plain words and saves a report for IT support. It is for people who aren't technical, and for the support person who has to work out what is wrong from their ticket. It runs only when you open it. There is no server and no account. The app only reads information and never changes or repairs anything on the PC.
 
-![The health check page showing one problem and three warnings, each with what it means and what to do](docs/health-check.png)
+![A short animation: test mode is chosen under Settings, the checks run, the results appear with the problem first, and the support report page shows the text of the report](docs/demo.gif)
 
-The pictures in this readme were taken in test mode, which shows a made-up PC.
+The animation and the pictures in this readme were taken in test mode, which shows a made-up PC.
 
 ## What it checks
 
@@ -34,11 +34,15 @@ The app runs as a normal user and doesn't ask for administrator rights.
 
 ## The window
 
+![The health check page showing one problem and three warnings, each with what it means and what to do](docs/health-check.png)
+
 - Results are sorted with problems first, then warnings, then checks that couldn't run, then everything that is OK.
 - Every status has a word and an icon as well as a colour, so it can be read without telling the colours apart.
 - Each card opens to show what the result means and what to do about it, plus details such as each disk or each event. Cards that need action start open.
 - A check that fails shows "Couldn't check" with the reason in a sentence, such as "Windows refused access to the System event log." The other checks still finish.
 - The checks run at the same time in the background. Each result appears when its check is done, a progress bar counts them, and the window keeps responding. A check that hasn't answered after 15 seconds is given up on.
+- When a check ends, the result is announced to screen readers, and keyboard focus goes back to the check button, so the results are one press of Tab away.
+- The window shrinks to fit a small or scaled screen. In a narrow window the buttons move below the headline.
 
 Settings has two options: start the check when the app opens, and test mode.
 
@@ -48,9 +52,9 @@ The Support report page shows the report as text before anything is saved, so yo
 
 ![The support report page with the Save report and Copy as text buttons above the report text](docs/support-report.png)
 
-Save report writes one HTML file. The styles are inside the file and it has no scripts, images or links, so it opens in any browser, also from an email attachment, and it prints on paper. It has the explanation and the advice for every check.
+Save report writes one HTML file. The styles are inside the file and it has no scripts, images or links, so it opens in any browser, also from an email attachment, and it prints on paper. It has the explanation and the advice for every check. On paper each status word is dark text in a frame, because browsers leave background colours out when they print.
 
-Copy as text puts a plain text version on the clipboard, ready to paste into a help desk ticket. It was made for [Deskline](https://github.com/charles340/helpdesk-app), a help desk app from the same author, where a ticket takes up to 5,000 characters. Results that need action keep their explanation and advice, and results that are OK get one line each. The page shows how long the text is. If a report ever comes out longer than 5,000 characters, the detail lines are dropped first, and only after that is the text cut, with a note that says so.
+Copy as text puts a plain text version on the clipboard, ready to paste into a help desk ticket. It was made for [Deskline](https://github.com/charles340/helpdesk-app), a help desk app from the same author, where a ticket takes up to 5,000 characters. Results that need action keep their explanation and advice. Results that are OK get one line. Every result keeps its detail lines, such as each drive and each disk model, so the text on the page shows all the facts about the PC that the saved file holds. The page shows how long the text is. If a report ever comes out longer than 5,000 characters, the detail lines are dropped first and a note says so. Only after that is the text cut.
 
 <img src="docs/saved-report.png" alt="The saved HTML report in a browser: a test mode notice, the date, the Windows version and one card per check" width="600">
 
@@ -68,10 +72,11 @@ How the code keeps to the rule:
 - A check that fails shows a fixed sentence. An error nobody planned for shows only its type name and never its message, for the same reason.
 - `HealthReport`, the record both report formats are built from, has no field for a user name, a PC name, a file path or an IP address.
 - Disk health shows the model name of each disk. That describes the hardware and says nothing about the person who uses the PC.
+- A test runs the checks on the PC it runs on, builds both report formats and searches them for the name of the PC, its network addresses and the user's folder.
 
 The only network traffic is the internet check: a DNS lookup of `www.microsoft.com`, and a ping and a TCP connection on port 443 to `1.1.1.1` and `8.8.8.8`. The connections are closed as soon as they open, and nothing about the PC is sent. The app has no telemetry and doesn't look for updates.
 
-The app keeps one settings file, `%APPDATA%\PcHealth\settings.json`. It holds one setting: whether the check starts when the app opens. If the file can't be read, it is copied to `settings.json.bad` and the defaults are used.
+The app keeps one settings file, `%APPDATA%\PcHealth\settings.json`. It holds one setting: whether the check starts when the app opens. If the file can't be read, it is copied to `settings.json.bad`, the defaults are used and the Settings page says so.
 
 ## Test mode
 
@@ -107,7 +112,7 @@ C# on .NET 10 with WPF.
 | --- | --- |
 | `src/PcHealth.Core` | The readings, the rules, the check runner, the reports, the made-up PCs and the settings. No windows or buttons. |
 | `src/PcHealth` | The WPF app: the main window, three pages and their view models. |
-| `tests/PcHealth.Tests` | xUnit tests for the rules, the runner, the reports, the made-up PCs and the settings. |
+| `tests/PcHealth.Tests` | xUnit tests for the rules, the runner, the reports, the made-up PCs, the settings and the view model. |
 
 Reading the PC is kept apart from judging the result:
 
