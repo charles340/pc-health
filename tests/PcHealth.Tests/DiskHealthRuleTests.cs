@@ -47,10 +47,40 @@ public sealed class DiskHealthRuleTests
     [Fact]
     public void Several_disks_are_listed_in_the_details()
     {
-        var result = DiskHealthRule.Judge([Disk(DiskHealth.Healthy, "First"), Disk(DiskHealth.Unknown, "Second")]);
+        var result = DiskHealthRule.Judge([Disk(DiskHealth.Healthy, "First"), Disk(DiskHealth.Healthy, "Second")]);
         Assert.Equal(CheckStatus.Ok, result.Status);
         Assert.Equal("All 2 disks are healthy", result.Value);
-        Assert.Equal(["First: healthy", "Second: not reported"], result.Details);
+        Assert.Equal(["First: healthy", "Second: healthy"], result.Details);
+    }
+
+    [Fact]
+    public void A_disk_without_health_information_is_not_called_healthy()
+    {
+        var result = DiskHealthRule.Judge(
+        [
+            Disk(DiskHealth.Healthy, "First"),
+            Disk(DiskHealth.Unknown, "Second"),
+            Disk(DiskHealth.Healthy, "Third"),
+        ]);
+        Assert.Equal(CheckStatus.Ok, result.Status);
+        Assert.Equal("2 of 3 disks healthy, 1 not reported", result.Value);
+        Assert.Contains("no health at all for 1 disk.", result.Explanation);
+        Assert.Equal(["First: healthy", "Second: not reported", "Third: healthy"], result.Details);
+    }
+
+    [Fact]
+    public void A_single_disk_without_health_information_means_the_check_could_not_run()
+    {
+        var result = DiskHealthRule.Judge([Disk(DiskHealth.Unknown)]);
+        Assert.Equal(CheckStatus.CouldNotCheck, result.Status);
+        Assert.DoesNotContain("healthy", result.Value);
+    }
+
+    [Fact]
+    public void A_fault_is_named_ahead_of_a_disk_without_health_information()
+    {
+        var result = DiskHealthRule.Judge([Disk(DiskHealth.Unknown, "Silent disk"), Disk(DiskHealth.Warning, "Worn disk")]);
+        Assert.Equal("Worn disk: Windows reports a warning", result.Value);
     }
 
     [Fact]

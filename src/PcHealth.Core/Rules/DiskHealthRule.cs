@@ -24,19 +24,27 @@ public static class DiskHealthRule
             _ => CheckStatus.Ok,
         };
 
-        return new CheckResult(Name, status, Summarize(disks, worst), Explain(status), Advise(status))
+        int notReported = disks.Count(d => d.Health == DiskHealth.Unknown);
+
+        return new CheckResult(Name, status, Summarize(disks, worst, notReported), Explain(status, notReported), Advise(status))
         {
             Details = disks.Count > 1 ? disks.Select(d => $"{d.Model}: {Word(d.Health)}").ToArray() : [],
         };
     }
 
-    private static string Summarize(IReadOnlyList<PhysicalDiskReading> disks, PhysicalDiskReading? worst)
+    private static string Summarize(IReadOnlyList<PhysicalDiskReading> disks, PhysicalDiskReading? worst, int notReported)
     {
-        if (worst is null)
-            return disks.Count == 1 ? $"{disks[0].Model}: healthy" : $"All {disks.Count} disks are healthy";
-        return worst.Health == DiskHealth.Unhealthy
-            ? $"{worst.Model}: Windows reports it unhealthy"
-            : $"{worst.Model}: Windows reports a warning";
+        if (worst is not null)
+        {
+            return worst.Health == DiskHealth.Unhealthy
+                ? $"{worst.Model}: Windows reports it unhealthy"
+                : $"{worst.Model}: Windows reports a warning";
+        }
+
+        // A disk Windows says nothing about is not called healthy.
+        if (notReported > 0)
+            return $"{disks.Count - notReported} of {Format.Count(disks.Count, "disk")} healthy, {notReported} not reported";
+        return disks.Count == 1 ? $"{disks[0].Model}: healthy" : $"All {disks.Count} disks are healthy";
     }
 
     private static string Word(DiskHealth health) => health switch
@@ -47,12 +55,14 @@ public static class DiskHealthRule
         _ => "not reported",
     };
 
-    private static string Explain(CheckStatus status) => status switch
+    private static string Explain(CheckStatus status, int notReported) => status switch
     {
         CheckStatus.Problem =>
             "Windows reports a disk as unhealthy. It could stop working at any time, and the files on it would be lost.",
         CheckStatus.Warning =>
             "Windows reports a warning for a disk. It may be starting to wear out.",
+        _ when notReported > 0 =>
+            $"Windows reports no faults, but it gives no health at all for {Format.Count(notReported, "disk")}. The details show which.",
         _ => "Windows reports no faults on the disks.",
     };
 
